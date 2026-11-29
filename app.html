@@ -1,0 +1,711 @@
+<title>خطوة للمهارات</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a single centered column of "pages" switched by a sticky tab bar; today = checklist, week = grid, report = charts + share card */
+:root{
+  --bg:#F1F6F4; --surface:#FFFFFF; --surface-2:#E7F0EC; --ink:#0F221D; --muted:#58706A; --line:#D7E4DF;
+  --brand:#0B7A63; --brand-ink:#FFFFFF; --sun:#F5A524; --done:#119E7A; --done-soft:#D5F2E8; --miss:#E8475A; --miss-soft:#FCE1E4;
+  --empty:#E3ECE8; --hero-a:#0B7A63; --hero-b:#0A4F5C; --shadow:0 1px 2px rgba(15,34,29,.06),0 6px 22px rgba(15,34,29,.06);
+  --f-display:"Alexandria","IBM Plex Sans Arabic",system-ui,sans-serif; --f-body:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;
+  --r:16px; --r-s:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0B1513; --surface:#12211E; --surface-2:#182B27; --ink:#E5F1ED; --muted:#91A9A2; --line:#22372F;
+  --brand:#2EC49E; --brand-ink:#05231B; --sun:#FFC04D; --done:#2DC995; --done-soft:#123D31; --miss:#FF6B7A; --miss-soft:#45202A;
+  --empty:#1D302B; --hero-a:#0E6F5B; --hero-b:#0C3D4A; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1513; --surface:#12211E; --surface-2:#182B27; --ink:#E5F1ED; --muted:#91A9A2; --line:#22372F;
+  --brand:#2EC49E; --brand-ink:#05231B; --sun:#FFC04D; --done:#2DC995; --done-soft:#123D31; --miss:#FF6B7A; --miss-soft:#45202A;
+  --empty:#1D302B; --hero-a:#0E6F5B; --hero-b:#0C3D4A; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{direction:rtl}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;margin:0;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:8px}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.3}
+.num{font-variant-numeric:tabular-nums}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:18px 10px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(140deg,var(--hero-a),var(--hero-b));display:grid;place-items:center;flex:none}
+.brand h1{font-size:22px;font-weight:800}
+.brand small{display:block;color:var(--muted);font-size:12.5px;font-family:var(--f-body);font-weight:500}
+.save{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.save i{width:8px;height:8px;border-radius:50%;background:var(--sun);display:inline-block}
+.save[data-mode="cloud"] i{background:var(--done)}
+
+/* tabs */
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px 12px}
+.tabs-in{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--surface-2);padding:4px;border-radius:14px}
+.tab{border:0;background:transparent;padding:9px 6px;border-radius:11px;font-weight:600;font-size:14px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px}
+.tab svg{width:17px;height:17px;flex:none}
+.tab[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+
+.banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px dashed var(--sun);border-radius:var(--r);padding:12px 14px;margin-bottom:14px;font-size:14px}
+.banner b{color:var(--ink)}
+
+.card{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.muted{color:var(--muted)}
+.eyebrow{font-size:12px;letter-spacing:.02em;color:var(--muted);font-weight:600}
+.sec-title{font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px}
+.count-chip{font-family:var(--f-body);font-size:12px;font-weight:600;background:var(--surface-2);color:var(--muted);padding:2px 9px;border-radius:99px}
+
+/* buttons */
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 14px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--brand)}
+.btn.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.danger{color:var(--miss);border-color:var(--miss-soft)}
+.icon-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;flex:none}
+.icon-btn svg{width:18px;height:18px}
+
+/* date nav */
+.datenav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.datenav .mid{text-align:center;min-width:0}
+.datenav .mid h2{font-size:19px}
+.datenav .mid .muted{font-size:13px}
+
+/* today */
+.today-grid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px;align-items:start}
+.ringcard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:sticky;top:76px}
+.ring{position:relative;width:170px;height:170px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .lbl{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .lbl b{font-family:var(--f-display);font-size:38px;font-weight:800;line-height:1}
+.ring .lbl span{font-size:12.5px;color:var(--muted)}
+.mini-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.mini-stats div{background:var(--surface-2);border-radius:12px;padding:8px}
+.mini-stats b{display:block;font-family:var(--f-display);font-size:20px}
+.mini-stats span{font-size:12px;color:var(--muted)}
+
+.group{display:flex;flex-direction:column;gap:2px}
+.skill-tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:4px;flex:none;display:inline-block}
+.item{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.item .txt{flex:1;min-width:0}
+.item .txt b{font-weight:600;display:block;overflow-wrap:anywhere}
+.item .txt small{color:var(--muted);font-size:12.5px}
+.item[data-s="done"] .txt b{color:var(--done)}
+.item[data-s="miss"] .txt b{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--miss)}
+.yn{display:flex;gap:6px;flex:none}
+.yn button{border:1.5px solid var(--line);background:var(--surface);border-radius:11px;height:36px;padding:0 12px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:5px;color:var(--muted)}
+.yn button svg{width:15px;height:15px}
+.yn .y[aria-pressed="true"]{background:var(--done);border-color:var(--done);color:#fff}
+.yn .n[aria-pressed="true"]{background:var(--miss);border-color:var(--miss);color:#fff}
+.yn .y:hover{border-color:var(--done)} .yn .n:hover{border-color:var(--miss)}
+.counter{display:flex;align-items:center;gap:8px;flex:none}
+.pips{display:flex;gap:4px}
+.pips i{width:12px;height:12px;border-radius:4px;background:var(--empty);display:block}
+.pips i.on{background:var(--done)}
+.counter .icon-btn{width:32px;height:32px;border-radius:10px}
+.empty{padding:22px;text-align:center;color:var(--muted);border:1.5px dashed var(--line);border-radius:var(--r)}
+
+/* week grid */
+.gridwrap{overflow-x:auto;margin-inline:-6px;padding-inline:6px}
+table.wk{border-collapse:separate;border-spacing:4px;width:100%;min-width:620px}
+.wk th{font-size:12.5px;font-weight:600;color:var(--muted);padding:4px;text-align:center}
+.wk th.name{text-align:right;width:34%}
+.wk td.name{font-weight:600;font-size:14px;padding-inline-start:4px}
+.wk td.name small{display:block;font-weight:500}
+.wk th.today{color:var(--brand)}
+.cell{width:100%;height:38px;border-radius:10px;border:0;background:var(--empty);display:grid;place-items:center;color:#fff}
+.cell svg{width:16px;height:16px}
+.cell[data-s="done"]{background:var(--done)}
+.cell[data-s="miss"]{background:var(--miss)}
+.cell[disabled]{opacity:.35;cursor:default}
+.wk tfoot td{font-size:12.5px;text-align:center;color:var(--muted);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+
+/* report */
+.hero{border-radius:22px;padding:22px;color:#fff;background:radial-gradient(120% 140% at 100% 0%,var(--hero-a) 0%,var(--hero-b) 70%);position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+.hero::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;left:-80px;bottom:-140px;background:var(--sun);opacity:.18}
+.hero h2{font-size:26px;font-weight:800}
+.hero p{margin:4px 0 0;opacity:.88;font-size:14px}
+.hero .big{font-family:var(--f-display);font-size:64px;font-weight:800;line-height:1;position:relative;z-index:1}
+.hero .big small{font-size:28px}
+.hero .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;position:relative;z-index:1}
+.hero .btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25);color:#fff}
+.hero .btn.sunny{background:var(--sun);border-color:var(--sun);color:#2A1A00}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:14px}
+.tile b{font-family:var(--f-display);font-size:26px;font-weight:800;display:block;line-height:1.2}
+.tile span{font-size:12.5px;color:var(--muted)}
+.tile.g b{color:var(--done)} .tile.r b{color:var(--miss)}
+.charts{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{font-family:var(--f-body)}
+.sbar{display:grid;grid-template-columns:minmax(80px,30%) minmax(0,1fr) 44px;align-items:center;gap:10px;font-size:13.5px}
+.sbar .track{height:12px;border-radius:99px;background:var(--empty);overflow:hidden}
+.sbar .track i{display:block;height:100%;border-radius:99px}
+.sbar b{font-weight:600;overflow-wrap:anywhere}
+.sbar span{text-align:left;color:var(--muted);font-weight:600}
+.lists{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.res{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.res:first-of-type{border-top:0}
+.res .mark{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;flex:none;color:#fff}
+.res .mark svg{width:14px;height:14px}
+.res .mark.g{background:var(--done)} .res .mark.r{background:var(--miss)}
+.res .t{flex:1;min-width:0;overflow-wrap:anywhere}
+.res small{color:var(--muted);display:block;font-size:12px}
+
+/* manage */
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.erow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.erow:first-of-type{border-top:0}
+.erow input[type=text]{flex:1 1 140px;min-width:0}
+.field,select,input[type=text],input[type=number]{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px}
+input[type=number]{width:70px}
+.form{display:flex;flex-wrap:wrap;gap:8px;padding-top:12px;margin-top:8px;border-top:1.5px dashed var(--line)}
+.form input[type=text]{flex:1 1 180px}
+.swatches{display:flex;gap:5px;flex-wrap:wrap}
+.sw{width:24px;height:24px;border-radius:8px;border:2px solid transparent}
+.sw[aria-pressed="true"]{border-color:var(--ink)}
+.colorbtn{width:30px;height:30px;border-radius:9px;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line)}
+.confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--miss-soft);padding:10px;border-radius:12px;margin-top:10px}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:20;background:rgba(5,15,12,.55);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.modal .box{background:var(--surface);border-radius:20px;padding:16px;max-width:460px;width:100%;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.modal img{width:100%;border-radius:14px;display:block}
+.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:12px;font-size:14px;z-index:30;box-shadow:var(--shadow)}
+
+@media (max-width:760px){
+  .today-grid,.charts,.lists,.mgrid{grid-template-columns:minmax(0,1fr)}
+  .ringcard{position:static;flex-direction:row;text-align:right;align-items:center}
+  .ring{width:120px;height:120px;flex:none}
+  .ring .lbl b{font-size:28px}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .hero .big{font-size:54px}
+  .tab span{font-size:13px}
+}
+@media (max-width:420px){
+  .tab{flex-direction:column;gap:2px;padding:7px 2px}
+  .yn button span{display:none}
+  .yn button{padding:0 10px}
+  .brand small{display:none}
+}
+@media (prefers-reduced-motion:no-preference){
+  .ring circle.p{transition:stroke-dashoffset .6s cubic-bezier(.3,.7,.2,1)}
+  .sbar .track i{transition:width .5s ease}
+  .yn button,.cell{transition:background-color .15s,border-color .15s}
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 17.5l4.5-4.5 3.5 3.5L20 8.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="8.5" r="2.4" fill="#F5A524"/></svg>
+      </div>
+      <div><h1>خطوة</h1><small>مهاراتك ومهامك وإنجازاتك كل أسبوع</small></div>
+    </div>
+    <div class="save" id="save" data-mode="local"><i></i><span>محفوظ على هذا الجهاز</span></div>
+  </header>
+
+  <nav class="tabs" aria-label="الأقسام">
+    <div class="tabs-in" role="tablist">
+      <button class="tab" role="tab" data-view="today" id="tab-today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg><span>اليوم</span></button>
+      <button class="tab" role="tab" data-view="week" id="tab-week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M8 3v3M16 3v3"/></svg><span>الأسبوع</span></button>
+      <button class="tab" role="tab" data-view="report" id="tab-report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg><span>الملخص</span></button>
+      <button class="tab" role="tab" data-view="manage" id="tab-manage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg><span>المهارات</span></button>
+    </div>
+  </nav>
+
+  <div id="banner"></div>
+  <main id="view"></main>
+</div>
+<div id="modal"></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
+const N = n => Number(n).toLocaleString("ar-SA");
+const P = n => N(Math.round(n)) + "٪";
+const DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const DAYS_S = ["أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"];
+const COLORS = ["#0FA37F","#F5A524","#E8475A","#5B5BD6","#1E9BD7","#D6458E","#7A9A1E","#F07A2A"];
+const pad = n => String(n).padStart(2, "0");
+const key = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const parse = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const weekStart = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - x.getDay()); return x; };
+const fmtDay = d => new Intl.DateTimeFormat("ar-SA-u-ca-gregory", { day: "numeric", month: "long" }).format(d);
+const fmtFull = d => new Intl.DateTimeFormat("ar-SA-u-ca-gregory", { weekday: "long", day: "numeric", month: "long" }).format(d);
+const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+
+const I = {
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',
+  next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
+  prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  minus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg>',
+  share: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5M5 13v6.5h14V13"/></svg>',
+  copy: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>'
+};
+
+/* ---------- state ---------- */
+const LS = "khatwa.v1";
+let state = null;
+let ui = { view: "today", day: key(today()), week: key(weekStart(today())), confirm: null, newColor: COLORS[0] };
+
+function emptyState(){ return { v: 1, sample: false, skills: [], tasks: [], achievements: [], log: {}, wlog: {} }; }
+
+function sampleState(){
+  const s = emptyState(); s.sample = true;
+  const sk = (name, color) => { const o = { id: uid(), name, color }; s.skills.push(o); return o.id; };
+  const read = sk("القراءة", COLORS[0]), fit = sk("اللياقة", COLORS[2]), code = sk("البرمجة", COLORS[3]), eng = sk("اللغة الإنجليزية", COLORS[4]);
+  const t = (name, skillId, freq, target) => { const o = { id: uid(), name, skillId, freq, target: target || 1 }; s.tasks.push(o); return o; };
+  const daily = [t("قراءة ٢٠ صفحة", read, "daily"), t("مشي ٣٠ دقيقة", fit, "daily"), t("حل تمرين برمجة واحد", code, "daily"), t("حفظ ١٠ كلمات إنجليزية", eng, "daily")];
+  const weekly = [t("تمرين قوة في النادي", fit, "weekly", 3), t("ساعتين على مشروعي الجانبي", code, "weekly", 2)];
+  const achNames = [["إنهاء كتاب كامل", read], ["رفع مشروع على GitHub", code], ["محادثة ١٠ دقائق بالإنجليزي", eng], ["الجري ٥ كم بدون توقف", fit]];
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const t0 = today(), ws0 = weekStart(t0);
+  for (let w = 7; w >= 0; w--){
+    const ws = addDays(ws0, -7 * w), wk = key(ws), skill = 0.45 + (7 - w) * 0.055;
+    for (let i = 0; i < 7; i++){
+      const d = addDays(ws, i); if (d > t0) break;
+      if (key(d) === key(t0)) { s.log[key(d)] = { [daily[0].id]: "done", [daily[1].id]: "done" }; break; }
+      const dk = key(d); s.log[dk] = {};
+      daily.forEach((tk, j) => { const r = rnd(); s.log[dk][tk.id] = r < skill + (j === 0 ? .1 : 0) ? "done" : (r < .93 ? "miss" : undefined); if (!s.log[dk][tk.id]) delete s.log[dk][tk.id]; });
+    }
+    s.wlog[wk] = {}; weekly.forEach(tk => { s.wlog[wk][tk.id] = Math.min(tk.target, Math.round(rnd() * tk.target * (w === 0 ? .6 : 1.1))); });
+    const picks = w === 0 ? achNames.slice(0, 3) : [achNames[w % 4], achNames[(w + 1) % 4]];
+    picks.forEach(([name, skillId], j) => s.achievements.push({ id: uid(), name, skillId, week: wk, status: w === 0 ? (j === 0 ? "done" : null) : (rnd() < skill ? "done" : "miss") }));
+  }
+  return s;
+}
+
+function loadLocal(){ try { const r = localStorage.getItem(LS); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+function valid(s){ return s && typeof s === "object" && Array.isArray(s.skills) && Array.isArray(s.tasks) && Array.isArray(s.achievements) && s.log && s.wlog; }
+
+let cloudRef = null, saveTimer = null;
+function save(){
+  try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {}
+  if (!cloudRef) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try { await cloudRef.set({ json: JSON.stringify(state), updatedAt: Date.now() }); setSave("cloud"); }
+    catch (e) { setSave("err"); }
+  }, 700);
+}
+function setSave(mode){
+  const el = $("#save"); el.dataset.mode = mode === "cloud" ? "cloud" : "local";
+  el.querySelector("span").textContent = mode === "cloud" ? "محفوظ في حسابك" : mode === "err" ? "تعذّر الحفظ في الحساب، محفوظ على الجهاز" : "محفوظ على هذا الجهاز";
+}
+async function initCloud(){
+  try {
+    if (!window.claude || typeof window.claude.use !== "function") return;
+    const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    if (!db || !user) return;
+    const id = await user.id(); if (!id) return;
+    const ref = db.doc("data/users/" + id + "/main");
+    const snap = await Promise.race([ref.get(), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 10000))]);
+    cloudRef = ref;
+    const body = snap.exists ? snap.data() : null;
+    let remote = null; try { remote = body && body.json ? JSON.parse(body.json) : null; } catch (e) {}
+    if (valid(remote)) { state = remote; try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {} render(); setSave("cloud"); }
+    else { await ref.set({ json: JSON.stringify(state), updatedAt: Date.now() }); setSave("cloud"); }
+  } catch (e) { /* stay local */ }
+}
+
+/* ---------- derived ---------- */
+const skillOf = id => state.skills.find(s => s.id === id) || { id: null, name: "عام", color: "#8AA39C" };
+const dailyTasks = () => state.tasks.filter(t => t.freq === "daily");
+const weeklyTasks = () => state.tasks.filter(t => t.freq === "weekly");
+const mark = (dk, tid) => (state.log[dk] || {})[tid] || null;
+const wcount = (wk, tid) => (state.wlog[wk] || {})[tid] || 0;
+const achOf = wk => state.achievements.filter(a => a.week === wk);
+
+function weekStats(wk){
+  const ws = parse(wk), t0 = today();
+  const days = []; let elapsed = 0;
+  for (let i = 0; i < 7; i++){
+    const d = addDays(ws, i), dk = key(d), future = d > t0;
+    if (!future) elapsed++;
+    let done = 0, miss = 0, open = 0;
+    dailyTasks().forEach(t => { const m = mark(dk, t.id); if (m === "done") done++; else if (m === "miss") miss++; else if (!future) open++; });
+    days.push({ d, dk, done, miss, open, future, total: dailyTasks().length });
+  }
+  const perTask = dailyTasks().map(t => ({ t, done: days.filter(x => mark(x.dk, t.id) === "done").length, of: elapsed }));
+  const perWeekly = weeklyTasks().map(t => ({ t, done: Math.min(wcount(wk, t.id), t.target), of: t.target }));
+  const ach = achOf(wk);
+  const doneN = perTask.reduce((a, x) => a + x.done, 0) + perWeekly.reduce((a, x) => a + x.done, 0) + ach.filter(a => a.status === "done").length;
+  const possible = perTask.reduce((a, x) => a + x.of, 0) + perWeekly.reduce((a, x) => a + x.of, 0) + ach.length;
+  const pct = possible ? doneN / possible * 100 : 0;
+  const bySkill = {};
+  const bump = (sid, d, o) => { const k = sid || "_"; bySkill[k] = bySkill[k] || { s: skillOf(sid), done: 0, of: 0 }; bySkill[k].done += d; bySkill[k].of += o; };
+  perTask.forEach(x => bump(x.t.skillId, x.done, x.of));
+  perWeekly.forEach(x => bump(x.t.skillId, x.done, x.of));
+  ach.forEach(a => bump(a.skillId, a.status === "done" ? 1 : 0, 1));
+  let best = null; days.forEach(x => { if (!x.future && x.total && (!best || x.done > best.done)) best = x; });
+  let streak = 0, run = 0; days.forEach(x => { if (!x.future && x.total && x.done === x.total) { run++; streak = Math.max(streak, run); } else if (!x.future) run = 0; });
+  return { ws, days, elapsed, perTask, perWeekly, ach, doneN, possible, missN: possible - doneN, pct, skills: Object.values(bySkill).filter(x => x.of > 0), best, streak };
+}
+
+/* ---------- render ---------- */
+function render(){
+  document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.view === ui.view ? "true" : "false"));
+  $("#banner").innerHTML = state.sample ? `<div class="banner"><div><b>هذه بيانات مثال</b> <span class="muted">عشان تشوف كيف يشتغل التطبيق. جرّب الأزرار، وإذا جهزت امسحها وابدأ بمهاراتك.</span></div><button class="btn primary" data-act="clear-sample">ابدأ من الصفر</button></div>` : "";
+  const v = $("#view");
+  v.innerHTML = ui.view === "today" ? viewToday() : ui.view === "week" ? viewWeek() : ui.view === "report" ? viewReport() : viewManage();
+}
+
+function ynButtons(s, attrs){
+  return `<div class="yn"><button class="y" ${attrs} data-v="done" aria-pressed="${s === "done"}">${I.check}<span>أنجزت</span></button><button class="n" ${attrs} data-v="miss" aria-pressed="${s === "miss"}">${I.x}<span>لا</span></button></div>`;
+}
+
+function viewToday(){
+  const d = parse(ui.day), dk = ui.day, t0 = today(), wk = key(weekStart(d)), isToday = dk === key(t0);
+  const dt = dailyTasks(), done = dt.filter(t => mark(dk, t.id) === "done").length, miss = dt.filter(t => mark(dk, t.id) === "miss").length;
+  const pct = dt.length ? done / dt.length * 100 : 0, C = 2 * Math.PI * 70;
+  const groups = {};
+  dt.forEach(t => { (groups[t.skillId || "_"] = groups[t.skillId || "_"] || []).push(t); });
+  const order = [...state.skills.map(s => s.id), "_"].filter(id => groups[id]);
+  const future = d > t0;
+  const dailyHtml = dt.length ? order.map(sid => {
+    const s = skillOf(sid === "_" ? null : sid);
+    return `<div class="group"><div class="skill-tag"><span class="dot" style="background:${esc(s.color)}"></span>${esc(s.name)}</div>${groups[sid].map(t => {
+      const m = mark(dk, t.id);
+      return `<div class="item" data-s="${m || ""}"><div class="txt"><b>${esc(t.name)}</b></div>${future ? `<small class="muted">لم يحن بعد</small>` : ynButtons(m, `data-act="mark" data-id="${t.id}"`)}</div>`;
+    }).join("")}</div>`;
+  }).join("") : `<div class="empty">ما عندك مهام يومية. أضفها من تبويب <b>المهارات</b>.</div>`;
+
+  const wt = weeklyTasks();
+  const weeklyHtml = wt.length ? wt.map(t => {
+    const c = wcount(wk, t.id), s = skillOf(t.skillId);
+    return `<div class="item" data-s="${c >= t.target ? "done" : ""}"><div class="txt"><b>${esc(t.name)}</b><small><span class="dot" style="background:${esc(s.color)}"></span> ${esc(s.name)} · ${N(c)} من ${N(t.target)} هذا الأسبوع</small></div>
+      <div class="counter"><div class="pips">${Array.from({ length: t.target }, (_, i) => `<i class="${i < c ? "on" : ""}"></i>`).join("")}</div>
+      <button class="icon-btn" aria-label="إنقاص" data-act="wdec" data-id="${t.id}" data-wk="${wk}">${I.minus}</button><button class="icon-btn" aria-label="زيادة" data-act="winc" data-id="${t.id}" data-wk="${wk}">${I.plus}</button></div></div>`;
+  }).join("") : `<div class="empty">أضف مهام أسبوعية مثل «النادي ٣ مرات» من تبويب المهارات.</div>`;
+
+  const ach = achOf(wk);
+  const achHtml = ach.length ? ach.map(a => {
+    const s = skillOf(a.skillId);
+    return `<div class="item" data-s="${a.status || ""}"><div class="txt"><b>${esc(a.name)}</b><small><span class="dot" style="background:${esc(s.color)}"></span> ${esc(s.name)}</small></div>${ynButtons(a.status, `data-act="ach" data-id="${a.id}"`)}</div>`;
+  }).join("") : `<div class="empty">حدّد إنجازات تبي تحققها هذا الأسبوع من تبويب المهارات.</div>`;
+
+  return `<div class="stack">
+    <div class="card datenav">
+      <button class="icon-btn" aria-label="اليوم السابق" data-act="day" data-n="-1">${I.prev}</button>
+      <div class="mid"><h2>${isToday ? "اليوم" : esc(DAYS[d.getDay()])}</h2><div class="muted">${esc(fmtFull(d))}</div></div>
+      <button class="icon-btn" aria-label="اليوم التالي" data-act="day" data-n="1">${I.next}</button>
+    </div>
+    <div class="today-grid">
+      <div class="card ringcard">
+        <div class="ring"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="70" fill="none" stroke="var(--empty)" stroke-width="14"/><circle class="p" cx="80" cy="80" r="70" fill="none" stroke="var(--done)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}"/></svg>
+        <div class="lbl"><b class="num">${P(pct)}</b><span>من مهام اليوم</span></div></div>
+        <div class="mini-stats"><div><b class="num" style="color:var(--done)">${N(done)}</b><span>أنجزتها</span></div><div><b class="num" style="color:var(--miss)">${N(miss)}</b><span>ما أنجزتها</span></div></div>
+        ${!isToday ? `<button class="btn" data-act="goto-today">ارجع لليوم</button>` : ""}
+      </div>
+      <div class="stack">
+        <section class="card"><div class="row between" style="margin-bottom:8px"><h3 class="sec-title">مهام اليوم <span class="count-chip num">${N(dt.length)}</span></h3></div><div class="stack" style="gap:12px">${dailyHtml}</div></section>
+        <section class="card"><h3 class="sec-title" style="margin-bottom:4px">مهام الأسبوع</h3>${weeklyHtml}</section>
+        <section class="card"><h3 class="sec-title" style="margin-bottom:4px">إنجازات الأسبوع <span class="count-chip num">${N(ach.filter(a => a.status === "done").length)} / ${N(ach.length)}</span></h3>${achHtml}</section>
+      </div>
+    </div></div>`;
+}
+
+function weekNav(label){
+  const ws = parse(ui.week), we = addDays(ws, 6), cur = ui.week === key(weekStart(today()));
+  return `<div class="card datenav">
+    <button class="icon-btn" aria-label="الأسبوع السابق" data-act="week" data-n="-1">${I.prev}</button>
+    <div class="mid"><h2>${cur ? "هذا الأسبوع" : label}</h2><div class="muted">${esc(fmtDay(ws))} – ${esc(fmtDay(we))}</div></div>
+    <button class="icon-btn" aria-label="الأسبوع التالي" data-act="week" data-n="1">${I.next}</button></div>`;
+}
+
+function viewWeek(){
+  const st = weekStats(ui.week), tk = key(today());
+  const rows = dailyTasks().map(t => {
+    const s = skillOf(t.skillId), cnt = st.days.filter(x => mark(x.dk, t.id) === "done").length;
+    return `<tr><td class="name"><span class="dot" style="background:${esc(s.color)}"></span> ${esc(t.name)}<small class="muted num">${N(cnt)} من ${N(st.elapsed)}</small></td>${st.days.map(x => {
+      const m = mark(x.dk, t.id);
+      return `<td><button class="cell" data-s="${m || ""}" data-act="cycle" data-id="${t.id}" data-dk="${x.dk}" ${x.future ? "disabled" : ""} aria-label="${esc(t.name)} ${esc(DAYS[x.d.getDay()])}: ${m === "done" ? "أنجزت" : m === "miss" ? "لم أنجز" : "بدون تسجيل"}">${m === "done" ? I.check : m === "miss" ? I.x : ""}</button></td>`;
+    }).join("")}</tr>`;
+  }).join("");
+  const foot = `<tr><td class="name muted" style="font-size:12.5px">نسبة اليوم</td>${st.days.map(x => `<td class="num">${x.future || !x.total ? "—" : P(x.done / x.total * 100)}</td>`).join("")}</tr>`;
+  const weekly = st.perWeekly.map(x => { const s = skillOf(x.t.skillId); return `<div class="sbar"><b><span class="dot" style="background:${esc(s.color)}"></span> ${esc(x.t.name)}</b><div class="track"><i style="width:${x.done / x.of * 100}%;background:${esc(s.color)}"></i></div><span class="num">${N(x.done)}/${N(x.of)}</span></div>`; }).join("");
+  return `<div class="stack">${weekNav("أسبوع سابق")}
+    <section class="card"><div class="row between" style="margin-bottom:10px;flex-wrap:wrap"><h3 class="sec-title">جدول الأسبوع</h3>
+      <div class="legend"><span><i class="dot" style="background:var(--done)"></i>أنجزت</span><span><i class="dot" style="background:var(--miss)"></i>ما أنجزت</span><span><i class="dot" style="background:var(--empty)"></i>بدون تسجيل</span></div></div>
+      ${dailyTasks().length ? `<div class="gridwrap"><table class="wk"><thead><tr><th class="name">المهمة</th>${st.days.map(x => `<th class="${x.dk === tk ? "today" : ""}">${esc(DAYS_S[x.d.getDay()])}<br><span class="num">${N(x.d.getDate())}</span></th>`).join("")}</tr></thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div><p class="muted" style="font-size:12.5px;margin:8px 0 0">اضغط على أي خانة: مرة = أنجزت، مرتين = ما أنجزت، ثلاث = تمسح.</p>` : `<div class="empty">أضف مهام يومية من تبويب المهارات.</div>`}
+    </section>
+    ${weekly ? `<section class="card stack" style="gap:10px"><h3 class="sec-title">مهام الأسبوع</h3>${weekly}</section>` : ""}
+  </div>`;
+}
+
+function verdict(p){ return p >= 85 ? "أسبوع ممتاز، استمر" : p >= 65 ? "أسبوع قوي" : p >= 45 ? "تقدّم واضح" : p > 0 ? "بداية، والجاي أحسن" : "ابدأ تسجّل إنجازاتك"; }
+
+function chartDays(st){
+  const W = 520, H = 230, L = 8, R = 36, T = 14, B = 42, cw = (W - L - R) / 7, max = Math.max(1, ...st.days.map(x => x.total)), y = v => T + (H - T - B) * (1 - v / max);
+  let g = "";
+  for (let i = 0; i <= max; i += Math.max(1, Math.ceil(max / 4))) g += `<line x1="${L}" x2="${W - R}" y1="${y(i)}" y2="${y(i)}" stroke="var(--line)" stroke-dasharray="${i ? "3 4" : ""}"/><text x="${W - R + 10}" y="${y(i) + 4}" text-anchor="start" font-size="11" fill="var(--muted)">${N(i)}</text>`;
+  st.days.forEach((x, i) => {
+    const cx = W - R - cw * (i + .5), bw = Math.min(34, cw * .58), x0 = cx - bw / 2;
+    if (x.total){
+      const hD = (H - T - B) * x.done / max, hM = (H - T - B) * x.miss / max, hO = (H - T - B) * x.open / max, base = y(0);
+      g += `<rect x="${x0}" y="${y(max)}" width="${bw}" height="${base - y(max)}" rx="7" fill="var(--empty)" opacity="${x.future ? .45 : 1}"/>`;
+      if (hD) g += `<rect x="${x0}" y="${base - hD}" width="${bw}" height="${hD}" rx="7" fill="var(--done)"/>`;
+      if (hM) g += `<rect x="${x0}" y="${base - hD - hM}" width="${bw}" height="${hM}" rx="7" fill="var(--miss)"/>`;
+      if (!x.future && x.done) g += `<text x="${cx}" y="${base - hD + 15}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${N(x.done)}</text>`;
+      void hO;
+    }
+    g += `<text x="${cx}" y="${H - B + 18}" text-anchor="middle" font-size="12" fill="var(--muted)" font-weight="600">${esc(DAYS_S[x.d.getDay()])}</text><text x="${cx}" y="${H - B + 33}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${N(x.d.getDate())}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="إنجاز المهام اليومية لكل يوم">${g}</svg>`;
+}
+
+function chartTrend(){
+  const cur = parse(ui.week), pts = [];
+  for (let i = 7; i >= 0; i--){ const wk = key(addDays(cur, -7 * i)); const s = weekStats(wk); pts.push({ wk, p: s.possible ? s.pct : null, d: parse(wk) }); }
+  const W = 520, H = 200, L = 30, R = 48, T = 24, B = 34, step = (W - L - R) / 7, y = v => T + (H - T - B) * (1 - v / 100), xOf = i => W - R - step * i;
+  let g = "";
+  [0, 50, 100].forEach(v => g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-dasharray="${v ? "3 4" : ""}"/><text x="${W - R + 12}" y="${y(v) + 4}" text-anchor="start" font-size="11" fill="var(--muted)">${P(v)}</text>`);
+  const valid = pts.map((p, i) => ({ ...p, i })).filter(p => p.p !== null);
+  if (valid.length){
+    const line = valid.map((p, k) => `${k ? "L" : "M"}${xOf(p.i)},${y(p.p)}`).join(" ");
+    const area = line + ` L${xOf(valid[valid.length - 1].i)},${y(0)} L${xOf(valid[0].i)},${y(0)} Z`;
+    g += `<defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--done)" stop-opacity=".28"/><stop offset="1" stop-color="var(--done)" stop-opacity="0"/></linearGradient></defs><path d="${area}" fill="url(#tg)"/><path d="${line}" fill="none" stroke="var(--done)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+    valid.forEach(p => { const last = p.i === 7; g += `<circle cx="${xOf(p.i)}" cy="${y(p.p)}" r="${last ? 6 : 4}" fill="${last ? "var(--sun)" : "var(--surface)"}" stroke="${last ? "var(--sun)" : "var(--done)"}" stroke-width="2.5"/>`; if (last) g += `<text x="${xOf(p.i)}" y="${y(p.p) - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${P(p.p)}</text>`; });
+  }
+  pts.forEach((p, i) => { if (i % 2 === 1 || i === 7) g += `<text x="${xOf(i)}" y="${H - 10}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${esc(fmtDay(p.d))}</text>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="نسبة الإنجاز في آخر ٨ أسابيع">${g}</svg>`;
+}
+
+function donut(st){
+  const C = 2 * Math.PI * 52, f = st.possible ? st.doneN / st.possible : 0;
+  return `<svg viewBox="0 0 140 140" style="max-width:170px;margin:0 auto" role="img" aria-label="أنجزت ${st.doneN} من ${st.possible}"><g transform="rotate(-90 70 70)"><circle cx="70" cy="70" r="52" fill="none" stroke="var(--miss)" stroke-width="18" opacity="${st.possible ? 1 : .2}"/><circle cx="70" cy="70" r="52" fill="none" stroke="var(--done)" stroke-width="18" stroke-dasharray="${C * f} ${C}"/></g><text x="70" y="68" text-anchor="middle" font-size="24" font-weight="800" fill="var(--ink)" style="font-family:var(--f-display)">${N(st.doneN)}</text><text x="70" y="88" text-anchor="middle" font-size="11" fill="var(--muted)">من ${N(st.possible)}</text></svg>`;
+}
+
+function resultLists(st){
+  const good = [], bad = [];
+  st.perTask.forEach(x => { if (!x.of) return; const s = skillOf(x.t.skillId).name; const it = { name: x.t.name, sub: `${s} · ${N(x.done)} من ${N(x.of)} أيام` }; (x.done / x.of >= .7 ? good : bad).push(it); });
+  st.perWeekly.forEach(x => { const s = skillOf(x.t.skillId).name; (x.done >= x.of ? good : bad).push({ name: x.t.name, sub: `${s} · ${N(x.done)} من ${N(x.of)} مرات` }); });
+  st.ach.forEach(a => { const s = skillOf(a.skillId).name; (a.status === "done" ? good : bad).push({ name: a.name, sub: `إنجاز · ${s}${a.status === "done" ? "" : a.status === "miss" ? " · ما تحقق" : " · ما سجّلته"}`, ach: true }); });
+  return { good, bad };
+}
+
+function viewReport(){
+  const st = weekStats(ui.week), { good, bad } = resultLists(st);
+  const li = (arr, g) => arr.length ? arr.map(x => `<div class="res"><span class="mark ${g ? "g" : "r"}">${g ? I.check : I.x}</span><div class="t">${x.ach ? "🏆 " : ""}<b>${esc(x.name)}</b><small class="num">${esc(x.sub)}</small></div></div>`).join("") : `<div class="muted" style="padding:10px 0">${g ? "ما فيه شي للحين" : "ما فاتك شي، ممتاز!"}</div>`;
+  const skills = st.skills.map(x => `<div class="sbar"><b><span class="dot" style="background:${esc(x.s.color)}"></span> ${esc(x.s.name)}</b><div class="track"><i style="width:${x.done / x.of * 100}%;background:${esc(x.s.color)}"></i></div><span class="num">${P(x.done / x.of * 100)}</span></div>`).join("");
+  return `<div class="stack">${weekNav("ملخص أسبوع سابق")}
+    <section class="hero">
+      <div style="position:relative;z-index:1"><div class="eyebrow" style="color:rgba(255,255,255,.75)">ملخص ${esc(fmtDay(st.ws))} – ${esc(fmtDay(addDays(st.ws, 6)))}</div><h2>${esc(verdict(st.pct))}</h2>
+        <p class="num">أنجزت ${N(st.doneN)} من ${N(st.possible)} بين مهام يومية وأسبوعية وإنجازات.</p>
+        <div class="actions"><button class="btn sunny" data-act="share">${I.share} شارك الملخص</button><button class="btn" data-act="copy">${I.copy} انسخ كنص</button></div></div>
+      <div class="big num">${N(Math.round(st.pct))}<small>٪</small></div>
+    </section>
+    <div class="tiles">
+      <div class="tile g"><b class="num">${N(st.doneN)}</b><span>أنجزتها</span></div>
+      <div class="tile r"><b class="num">${N(st.missN)}</b><span>ما أنجزتها</span></div>
+      <div class="tile"><b>${st.best && st.best.done ? esc(DAYS[st.best.d.getDay()]) : "—"}</b><span>أفضل يوم</span></div>
+      <div class="tile"><b class="num">${N(st.streak)} ${st.streak === 1 ? "يوم" : "أيام"}</b><span>أطول سلسلة كاملة</span></div>
+    </div>
+    <div class="charts">
+      <section class="card chart"><div class="row between" style="margin-bottom:8px;flex-wrap:wrap"><h3 class="sec-title">المهام اليومية يوم بيوم</h3><div class="legend"><span><i class="dot" style="background:var(--done)"></i>أنجزت</span><span><i class="dot" style="background:var(--miss)"></i>لا</span></div></div>${chartDays(st)}</section>
+      <section class="card chart stack" style="gap:8px"><h3 class="sec-title">المحصّلة</h3>${donut(st)}<div class="legend" style="justify-content:center"><span><i class="dot" style="background:var(--done)"></i>أنجزت</span><span><i class="dot" style="background:var(--miss)"></i>ما أنجزت</span></div></section>
+    </div>
+    <div class="charts">
+      <section class="card stack" style="gap:12px"><h3 class="sec-title">حسب المهارة</h3>${skills || `<div class="muted">ما فيه بيانات</div>`}</section>
+      <section class="card chart"><h3 class="sec-title" style="margin-bottom:6px">آخر ٨ أسابيع</h3>${chartTrend()}</section>
+    </div>
+    <div class="lists">
+      <section class="card"><h3 class="sec-title" style="margin-bottom:4px;color:var(--done)">وش أنجزت <span class="count-chip num">${N(good.length)}</span></h3>${li(good, true)}</section>
+      <section class="card"><h3 class="sec-title" style="margin-bottom:4px;color:var(--miss)">وش ما أنجزت <span class="count-chip num">${N(bad.length)}</span></h3>${li(bad, false)}</section>
+    </div>
+  </div>`;
+}
+
+function skillSelect(cur, attrs){
+  return `<select ${attrs}><option value="">عام</option>${state.skills.map(s => `<option value="${s.id}" ${s.id === cur ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select>`;
+}
+
+function viewManage(){
+  const wk = key(weekStart(today()));
+  const skills = state.skills.map(s => `<div class="erow"><button class="colorbtn" style="background:${esc(s.color)}" aria-label="غيّر اللون" data-act="recolor" data-id="${s.id}"></button><input type="text" id="sk-${s.id}" value="${esc(s.name)}" data-edit="skill" data-id="${s.id}" aria-label="اسم المهارة"><span class="muted num" style="font-size:12px">${N(state.tasks.filter(t => t.skillId === s.id).length)} مهام</span><button class="icon-btn" aria-label="احذف" data-act="del-skill" data-id="${s.id}">${I.trash}</button></div>`).join("");
+  const tasks = state.tasks.map(t => `<div class="erow"><input type="text" id="tk-${t.id}" value="${esc(t.name)}" data-edit="task" data-id="${t.id}" aria-label="اسم المهمة">${skillSelect(t.skillId, `data-edit="task-skill" data-id="${t.id}" aria-label="المهارة"`)}<select data-edit="task-freq" data-id="${t.id}" aria-label="التكرار"><option value="daily" ${t.freq === "daily" ? "selected" : ""}>يومية</option><option value="weekly" ${t.freq === "weekly" ? "selected" : ""}>أسبوعية</option></select>${t.freq === "weekly" ? `<input type="number" min="1" max="14" value="${t.target}" data-edit="task-target" data-id="${t.id}" aria-label="كم مرة بالأسبوع">` : ""}<button class="icon-btn" aria-label="احذف" data-act="del-task" data-id="${t.id}">${I.trash}</button></div>`).join("");
+  const achs = achOf(wk).map(a => `<div class="erow"><input type="text" id="ac-${a.id}" value="${esc(a.name)}" data-edit="ach" data-id="${a.id}" aria-label="الإنجاز">${skillSelect(a.skillId, `data-edit="ach-skill" data-id="${a.id}" aria-label="المهارة"`)}<button class="icon-btn" aria-label="احذف" data-act="del-ach" data-id="${a.id}">${I.trash}</button></div>`).join("");
+  return `<div class="mgrid">
+    <div class="stack">
+      <section class="card"><h3 class="sec-title" style="margin-bottom:6px">مهاراتي <span class="count-chip num">${N(state.skills.length)}</span></h3>${skills || `<p class="muted">ابدأ بإضافة مهارة تبي تطورها، مثل القراءة أو الرياضة.</p>`}
+        <form class="form" data-form="skill"><input type="text" id="new-skill" placeholder="مهارة جديدة، مثل: التصوير" required><div class="swatches" role="group" aria-label="اللون">${COLORS.map(c => `<button type="button" class="sw" style="background:${c}" data-act="pick" data-c="${c}" aria-pressed="${c === ui.newColor}" aria-label="لون"></button>`).join("")}</div><button class="btn primary" type="submit">${I.plus} أضف</button></form></section>
+      <section class="card"><h3 class="sec-title" style="margin-bottom:6px">إنجازات هذا الأسبوع</h3><p class="muted" style="margin:0 0 6px;font-size:13px">أهداف أكبر تبي تحققها قبل نهاية الأسبوع (السبت).</p>${achs}
+        <form class="form" data-form="ach"><input type="text" id="new-ach" placeholder="مثل: أنهي كورس الإكسل" required>${skillSelect("", `id="new-ach-skill" aria-label="المهارة"`)}<button class="btn primary" type="submit">${I.plus} أضف</button></form></section>
+    </div>
+    <div class="stack">
+      <section class="card"><h3 class="sec-title" style="margin-bottom:6px">المهام <span class="count-chip num">${N(state.tasks.length)}</span></h3>${tasks || `<p class="muted">أضف مهام يومية أو أسبوعية واربطها بمهارة.</p>`}
+        <form class="form" data-form="task"><input type="text" id="new-task" placeholder="مهمة جديدة، مثل: صلاة الفجر بالمسجد" required>${skillSelect(state.skills[0] ? state.skills[0].id : "", `id="new-task-skill" aria-label="المهارة"`)}<select id="new-task-freq" aria-label="التكرار"><option value="daily">يومية</option><option value="weekly">أسبوعية</option></select><input type="number" id="new-task-target" min="1" max="14" value="3" aria-label="كم مرة بالأسبوع" title="كم مرة بالأسبوع (للأسبوعية)"><button class="btn primary" type="submit">${I.plus} أضف</button></form></section>
+      <section class="card"><h3 class="sec-title" style="margin-bottom:6px">البيانات</h3><p class="muted" style="margin:0;font-size:13px">${cloudRef ? "بياناتك محفوظة في حسابك وخاصة فيك، ما يشوفها أحد غيرك." : "بياناتك محفوظة على هذا الجهاز فقط."}</p>
+        <div class="row" style="flex-wrap:wrap;margin-top:10px">${state.sample ? `<button class="btn" data-act="clear-sample">امسح بيانات المثال</button>` : `<button class="btn" data-act="load-sample">جرّب بيانات مثال</button>`}<button class="btn danger" data-act="ask-wipe">امسح كل شي</button></div>
+        ${ui.confirm === "wipe" ? `<div class="confirm"><span>متأكد؟ بتنحذف كل المهارات والمهام والسجل.</span><button class="btn danger" data-act="wipe">نعم امسح</button><button class="btn ghost" data-act="cancel">تراجع</button></div>` : ""}
+        ${ui.confirm === "sample" ? `<div class="confirm"><span>بيانات المثال بتستبدل بياناتك الحالية.</span><button class="btn danger" data-act="sample-yes">استبدل</button><button class="btn ghost" data-act="cancel">تراجع</button></div>` : ""}
+      </section>
+    </div></div>`;
+}
+
+/* ---------- share ---------- */
+function shareText(){
+  const st = weekStats(ui.week), { good, bad } = resultLists(st);
+  return `📊 ملخص أسبوعي في «خطوة» (${fmtDay(st.ws)} – ${fmtDay(addDays(st.ws, 6))})\n${verdict(st.pct)}: ${P(st.pct)}\n✅ أنجزت ${N(st.doneN)} · ❌ ما أنجزت ${N(st.missN)}\n\nوش أنجزت:\n${good.map(x => "✅ " + x.name).join("\n") || "—"}\n\nوش فاتني:\n${bad.map(x => "❌ " + x.name).join("\n") || "—"}`;
+}
+
+function rr(ctx, x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+async function drawCard(){
+  try { await Promise.all([document.fonts.load('800 60px "Alexandria"'), document.fonts.load('600 30px "IBM Plex Sans Arabic"')]); } catch (e) {}
+  const st = weekStats(ui.week), { good, bad } = resultLists(st);
+  const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d"); x.direction = "rtl";
+  const DF = '"Alexandria","IBM Plex Sans Arabic",sans-serif', BF = '"IBM Plex Sans Arabic",sans-serif';
+  const g = x.createLinearGradient(W, 0, 0, H); g.addColorStop(0, "#0B7A63"); g.addColorStop(.65, "#0A4F5C"); g.addColorStop(1, "#083A47");
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = "rgba(245,165,36,.16)"; x.beginPath(); x.arc(80, H - 60, 330, 0, 7); x.fill();
+  x.fillStyle = "rgba(255,255,255,.05)"; x.beginPath(); x.arc(W - 40, 120, 220, 0, 7); x.fill();
+  x.textAlign = "right"; x.fillStyle = "#fff";
+  x.font = `800 46px ${DF}`; x.fillText("خطوة", W - 80, 120);
+  x.font = `500 30px ${BF}`; x.fillStyle = "rgba(255,255,255,.75)"; x.fillText(`ملخص الأسبوع · ${fmtDay(st.ws)} – ${fmtDay(addDays(st.ws, 6))}`, W - 80, 172);
+  // ring
+  const cx = 250, cy = 330, r = 130; x.lineWidth = 34; x.lineCap = "round";
+  x.strokeStyle = "rgba(255,255,255,.16)"; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke();
+  x.strokeStyle = "#F5A524"; x.beginPath(); x.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, st.pct / 100 || 0.0001)); x.stroke();
+  x.textAlign = "center"; x.fillStyle = "#fff"; x.font = `800 84px ${DF}`; x.fillText(P(st.pct), cx, cy + 28);
+  x.textAlign = "right"; x.font = `800 64px ${DF}`; x.fillText(verdict(st.pct), W - 80, 300);
+  x.font = `600 34px ${BF}`; x.fillStyle = "#7FF0C9"; x.fillText(`✓ أنجزت ${N(st.doneN)}`, W - 80, 370);
+  x.fillStyle = "#FF9AA6"; x.fillText(`✗ ما أنجزت ${N(st.missN)}`, W - 80, 420);
+  // daily bars
+  const bx = 80, by = 530, bw = W - 160, bh = 230; rr(x, bx, by, bw, bh + 70, 30); x.fillStyle = "rgba(255,255,255,.08)"; x.fill();
+  const cw = bw / 7, max = Math.max(1, ...st.days.map(d => d.total));
+  st.days.forEach((d, i) => {
+    const ccx = bx + bw - cw * (i + .5), w = 64, base = by + bh - 10, full = bh - 50;
+    rr(x, ccx - w / 2, base - full, w, full, 16); x.fillStyle = "rgba(255,255,255,.12)"; x.fill();
+    const hd = full * d.done / max, hm = full * d.miss / max;
+    if (hm) { rr(x, ccx - w / 2, base - hd - hm, w, hm + (hd ? 16 : 0), 16); x.fillStyle = "#FF6B7A"; x.fill(); }
+    if (hd) { rr(x, ccx - w / 2, base - hd, w, hd, 16); x.fillStyle = "#2DD4A0"; x.fill(); }
+    x.textAlign = "center"; x.fillStyle = "rgba(255,255,255,.85)"; x.font = `600 26px ${BF}`; x.fillText(DAYS_S[d.d.getDay()], ccx, base + 44);
+  });
+  // lists
+  const col = (title, arr, color, xr, y0) => {
+    x.textAlign = "right"; x.fillStyle = color; x.font = `700 34px ${DF}`; x.fillText(title, xr, y0);
+    x.font = `500 28px ${BF}`; x.fillStyle = "#fff";
+    arr.slice(0, 5).forEach((it, i) => { let t = it.name; while (x.measureText(t).width > 420 && t.length > 3) t = t.slice(0, -2); if (t !== it.name) t += "…"; x.fillText(t, xr, y0 + 56 + i * 48); });
+    if (arr.length > 5) { x.fillStyle = "rgba(255,255,255,.6)"; x.fillText(`و${N(arr.length - 5)} غيرها`, xr, y0 + 56 + 5 * 48); }
+    if (!arr.length) { x.fillStyle = "rgba(255,255,255,.6)"; x.fillText("—", xr, y0 + 56); }
+  };
+  col("✓ وش أنجزت", good, "#7FF0C9", W - 80, 940);
+  col("✗ وش فاتني", bad, "#FF9AA6", W / 2 - 20, 940);
+  x.textAlign = "center"; x.fillStyle = "rgba(255,255,255,.55)"; x.font = `500 24px ${BF}`; x.fillText("كل خطوة تفرق · خطوة", W / 2, H - 50);
+  return c;
+}
+
+async function openShare(){
+  $("#modal").innerHTML = `<div class="modal" data-act="close-bg"><div class="box"><div class="row between"><h3 class="sec-title">صورة الملخص</h3><button class="icon-btn" data-act="close" aria-label="إغلاق">${I.x}</button></div><div class="muted">جاري التجهيز…</div></div></div>`;
+  const canvas = await drawCard();
+  const url = canvas.toDataURL("image/png");
+  let dl = null; try { dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null; } catch (e) {}
+  $("#modal").innerHTML = `<div class="modal" data-act="close-bg"><div class="box"><div class="row between"><h3 class="sec-title">صورة الملخص</h3><button class="icon-btn" data-act="close" aria-label="إغلاق">${I.x}</button></div>
+    <img src="${url}" alt="بطاقة ملخص الأسبوع">
+    <div class="row" style="flex-wrap:wrap">${dl ? `<button class="btn primary" data-act="save-img">احفظ الصورة</button>` : `<span class="muted" style="font-size:13px">اضغط مطوّلًا على الصورة لحفظها أو مشاركتها.</span>`}<button class="btn" data-act="copy">${I.copy} انسخ كنص</button></div></div></div>`;
+  $("#modal").dataset.url = url;
+  window.__khatwaCanvas = canvas;
+  window.__khatwaDl = dl;
+}
+
+function toast(t){ const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2200); }
+
+/* ---------- events ---------- */
+document.addEventListener("click", async e => {
+  const tab = e.target.closest(".tab");
+  if (tab){ ui.view = tab.dataset.view; ui.confirm = null; if (ui.view === "week") ui.week = key(weekStart(today())); if (ui.view === "report") goReport(); try { history.replaceState(null, "", "#" + ui.view); } catch (er) {} render(); window.scrollTo({ top: 0 }); return; }
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const a = b.dataset.act, id = b.dataset.id;
+  if (a === "close-bg" && e.target !== b) return;
+  const t0 = today();
+  switch (a){
+    case "mark": { const dk = ui.day; state.log[dk] = state.log[dk] || {}; const v = b.dataset.v; if (state.log[dk][id] === v) delete state.log[dk][id]; else state.log[dk][id] = v; break; }
+    case "cycle": { const dk = b.dataset.dk; state.log[dk] = state.log[dk] || {}; const m = state.log[dk][id]; if (!m) state.log[dk][id] = "done"; else if (m === "done") state.log[dk][id] = "miss"; else delete state.log[dk][id]; break; }
+    case "ach": { const x = state.achievements.find(q => q.id === id); if (x) x.status = x.status === b.dataset.v ? null : b.dataset.v; break; }
+    case "winc": case "wdec": { const wk = b.dataset.wk, t = state.tasks.find(q => q.id === id); state.wlog[wk] = state.wlog[wk] || {}; const c = state.wlog[wk][id] || 0; state.wlog[wk][id] = Math.max(0, Math.min(t.target, c + (a === "winc" ? 1 : -1))); break; }
+    case "day": { const d = addDays(parse(ui.day), +b.dataset.n); if (d > t0) return toast("ما وصلنا لهذا اليوم"); ui.day = key(d); render(); return; }
+    case "goto-today": ui.day = key(t0); render(); return;
+    case "week": { const d = addDays(parse(ui.week), 7 * b.dataset.n); if (d > t0) return toast("هذا آخر أسبوع"); ui.week = key(d); render(); return; }
+    case "pick": ui.newColor = b.dataset.c; document.querySelectorAll(".sw").forEach(s => s.setAttribute("aria-pressed", s.dataset.c === ui.newColor)); return;
+    case "recolor": { const s = state.skills.find(q => q.id === id); s.color = COLORS[(COLORS.indexOf(s.color) + 1) % COLORS.length]; break; }
+    case "del-skill": state.skills = state.skills.filter(s => s.id !== id); state.tasks.forEach(t => { if (t.skillId === id) t.skillId = null; }); state.achievements.forEach(t => { if (t.skillId === id) t.skillId = null; }); break;
+    case "del-task": state.tasks = state.tasks.filter(t => t.id !== id); break;
+    case "del-ach": state.achievements = state.achievements.filter(t => t.id !== id); break;
+    case "clear-sample": state = emptyState(); ui.view = "manage"; toast("جاهز، أضف أول مهارة لك"); break;
+    case "load-sample": if (state.tasks.length) { ui.confirm = "sample"; render(); return; } state = sampleState(); break;
+    case "sample-yes": state = sampleState(); ui.confirm = null; break;
+    case "ask-wipe": ui.confirm = "wipe"; render(); return;
+    case "cancel": ui.confirm = null; render(); return;
+    case "wipe": state = emptyState(); ui.confirm = null; toast("انمسح كل شي"); break;
+    case "share": openShare(); return;
+    case "close": case "close-bg": $("#modal").innerHTML = ""; return;
+    case "copy": { const txt = shareText(); try { await navigator.clipboard.writeText(txt); toast("انسخ الملخص، الصقه وين ما تبي"); } catch (er) { showText(txt); } return; }
+    case "save-img": { const dl = window.__khatwaDl, cv = window.__khatwaCanvas; if (!dl || !cv) return; cv.toBlob(async blob => { try { await dl.save({ filename: `khatwa-week-${ui.week}.png`, data: blob }); toast("انحفظت الصورة"); } catch (er) { toast("ما انحفظت الصورة، جرّب الضغط المطوّل عليها"); } }, "image/png"); return; }
+    default: return;
+  }
+  save(); render();
+});
+
+function showText(txt){
+  $("#modal").innerHTML = `<div class="modal" data-act="close-bg"><div class="box"><div class="row between"><h3 class="sec-title">انسخ الملخص</h3><button class="icon-btn" data-act="close" aria-label="إغلاق">${I.x}</button></div><textarea id="share-txt" class="field" rows="12" style="width:100%;resize:vertical">${esc(txt)}</textarea></div></div>`;
+  const ta = $("#share-txt"); ta.focus(); ta.select();
+}
+
+document.addEventListener("change", e => {
+  const el = e.target, k = el.dataset.edit, id = el.dataset.id; if (!k) return;
+  const v = el.value.trim();
+  if (k === "skill"){ const s = state.skills.find(q => q.id === id); if (v) s.name = v; }
+  if (k === "task"){ const t = state.tasks.find(q => q.id === id); if (v) t.name = v; }
+  if (k === "task-skill"){ state.tasks.find(q => q.id === id).skillId = v || null; }
+  if (k === "task-freq"){ const t = state.tasks.find(q => q.id === id); t.freq = v; t.target = t.target || 3; }
+  if (k === "task-target"){ state.tasks.find(q => q.id === id).target = Math.max(1, Math.min(14, parseInt(v) || 1)); }
+  if (k === "ach"){ const a = state.achievements.find(q => q.id === id); if (v) a.name = v; }
+  if (k === "ach-skill"){ state.achievements.find(q => q.id === id).skillId = v || null; }
+  state.sample && (state.sample = state.sample);
+  save(); render();
+});
+
+document.addEventListener("submit", e => {
+  const f = e.target.closest("[data-form]"); if (!f) return; e.preventDefault();
+  const type = f.dataset.form;
+  if (type === "skill"){ const n = $("#new-skill").value.trim(); if (!n) return; state.skills.push({ id: uid(), name: n, color: ui.newColor }); ui.newColor = COLORS[(COLORS.indexOf(ui.newColor) + 1) % COLORS.length]; toast("أُضيفت المهارة"); }
+  if (type === "task"){ const n = $("#new-task").value.trim(); if (!n) return; const freq = $("#new-task-freq").value; state.tasks.push({ id: uid(), name: n, skillId: $("#new-task-skill").value || null, freq, target: freq === "weekly" ? Math.max(1, Math.min(14, parseInt($("#new-task-target").value) || 1)) : 1 }); toast("أُضيفت المهمة"); }
+  if (type === "ach"){ const n = $("#new-ach").value.trim(); if (!n) return; state.achievements.push({ id: uid(), name: n, skillId: $("#new-ach-skill").value || null, week: key(weekStart(today())), status: null }); toast("أُضيف الإنجاز"); }
+  save(); render();
+  const again = type === "skill" ? "#new-skill" : type === "task" ? "#new-task" : "#new-ach"; const el = $(again); if (el) el.focus();
+});
+
+/* ---------- boot ---------- */
+const local = loadLocal();
+state = valid(local) ? local : sampleState();
+const goReport = () => { const ws = weekStart(today()); ui.week = key(today().getDay() < 2 ? addDays(ws, -7) : ws); };
+goReport();
+const h = (location.hash || "").slice(1); if (["today", "week", "report", "manage"].includes(h)) ui.view = h;
+if (ui.view === "week") ui.week = key(weekStart(today()));
+render();
+initCloud();
+})();
+</script>
