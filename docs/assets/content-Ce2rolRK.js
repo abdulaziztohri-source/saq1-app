@@ -1,0 +1,1 @@
+import{t as e}from"./lib-BndigEFK.js";var t=null,n=null,r=()=>t??=e.listDrills().catch(e=>(t=null,Promise.reject(e))),i=()=>n??=e.listTemplates().catch(e=>(n=null,Promise.reject(e)));function a(){t=null,n=null}export{r as n,i as r,a as t};
