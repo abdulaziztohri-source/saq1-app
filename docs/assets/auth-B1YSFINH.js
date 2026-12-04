@@ -1,0 +1,1 @@
+import{yn as e}from"./runtime-core.esm-bundler-gtNZuNU6.js";import{t}from"./lib-DBzM00ZN.js";var n=e({ready:!1,user:null,role:null}),r=null;function i(){return r=(async()=>{n.user=await t.getUser(),n.role=n.user?await t.getRole().catch(()=>null):null,n.ready=!0})(),r}var a=()=>n.ready?Promise.resolve():r??i();t.onAuthChange(()=>void i());export{a as n,i as r,n as t};
