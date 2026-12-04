@@ -44,3 +44,38 @@ export function drillCount(n: number): string {
   if (n <= 10) return `${arNum(n)} تمارين`
   return `${arNum(n)} تمرينًا`
 }
+
+export const PHASES = [
+  { key: 'warmup', label: 'الإحماء' },
+  { key: 'main', label: 'الجزء الرئيسي' },
+  { key: 'closing', label: 'الختام' },
+] as const
+
+export const FEEDBACK_KINDS = [
+  { key: 'suggestion', label: 'اقتراح تحسين' },
+  { key: 'error', label: 'خطأ في الشرح' },
+  { key: 'safety', label: 'ملاحظة سلامة' },
+  { key: 'other', label: 'أخرى' },
+] as const
+export const feedbackKindLabel = (k: string) => FEEDBACK_KINDS.find((x) => x.key === k)?.label ?? k
+
+export const minutesText = (n: number) => `${arNum(n)} ${n >= 3 && n <= 10 ? 'دقائق' : 'دقيقة'}`
+
+/** تاريخ عربي قصير، مثل «٤ ديسمبر ٢٠٢٦». */
+export const dateText = (iso: string) =>
+  new Intl.DateTimeFormat('ar', { day: 'numeric', month: 'long', year: 'numeric', numberingSystem: 'arab' }).format(new Date(iso.length === 10 ? iso + 'T12:00:00' : iso))
+
+/** تنبيه ثابت تحت حقول النص الحر. */
+export const NO_PLAYER_DATA = 'لا تكتب أسماء اللاعبين أو أي بيانات شخصية عنهم.'
+
+/** توحيد النص العربي للبحث: بلا تشكيل، والهمزات والتاء المربوطة والألف المقصورة موحدة. */
+export const norm = (s: string) => s.replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').toLowerCase()
+
+/** «جزء واحد، جزآن، ٣ أجزاء، ١١ جزءًا» */
+export function partsCount(n: number): string {
+  if (n === 0) return 'لا أجزاء'
+  if (n === 1) return 'جزء واحد'
+  if (n === 2) return 'جزآن'
+  if (n <= 10) return `${arNum(n)} أجزاء`
+  return `${arNum(n)} جزءًا`
+}

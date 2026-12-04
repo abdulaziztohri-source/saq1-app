@@ -3,20 +3,24 @@ import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Icon from '../components/Icon.vue'
 import { backend } from '../lib'
-import { GOALS, POSITIONS, ageRange, arNum, drillCount } from '../lib/labels'
-import type { Drill, SessionTemplate } from '../lib/types'
+import { GOALS, POSITIONS, ageRange, arNum, dateText, drillCount, minutesText, partsCount } from '../lib/labels'
+import type { Drill, SessionTemplate, TrainingSession } from '../lib/types'
+import { loadDrills, loadTemplates } from '../lib/content'
+import { nextSession, totalMinutes } from '../lib/sessions'
 
 const router = useRouter()
 const route = useRoute()
 const q = ref('')
 const drills = ref<Drill[]>([])
 const templates = ref<SessionTemplate[]>([])
+const next = ref<TrainingSession | null>(null)
 const loading = ref(true)
 const error = ref('')
 
 onMounted(async () => {
   try {
-    ;[drills.value, templates.value] = await Promise.all([backend.listDrills(), backend.listTemplates()])
+    ;[drills.value, templates.value] = await Promise.all([loadDrills(), loadTemplates()])
+    next.value = nextSession(await backend.listSessions())
   } catch {
     error.value = 'تعذّر تحميل المحتوى. حاول تحديث الصفحة.'
   } finally {
@@ -53,10 +57,23 @@ function search() {
     <section class="next card">
       <div>
         <span class="eyebrow">وحدتك القادمة</span>
-        <h2>لا توجد وحدات بعد</h2>
-        <p class="muted">بناء الوحدات التدريبية وحفظها يأتي في المرحلة التالية. ابدأ الآن من المكتبة أو القوالب.</p>
+        <template v-if="next">
+          <h2>{{ next.title }}</h2>
+          <p class="muted">
+            <span v-if="next.session_date">{{ dateText(next.session_date) }} ، </span>
+            <template v-if="next.age_min"><span class="u">{{ ageRange(next.age_min, next.age_max ?? next.age_min) }}</span>، </template>
+            {{ minutesText(totalMinutes(next.items)) }}
+          </p>
+        </template>
+        <template v-else>
+          <h2>لا توجد وحدات بعد</h2>
+          <p class="muted">ابدأ وحدة من المكتبة، أو من أحد القوالب الجاهزة.</p>
+        </template>
       </div>
-      <RouterLink :to="{ name: 'library' }" class="btn btn-primary">تصفّح المكتبة</RouterLink>
+      <div class="next-actions">
+        <RouterLink v-if="next" :to="{ name: 'session-edit', params: { id: next.id } }" class="btn btn-primary">افتح الوحدة</RouterLink>
+        <RouterLink :to="{ name: 'session-new' }" :class="next ? 'btn btn-ghost-dark' : 'btn btn-primary'">وحدة جديدة</RouterLink>
+      </div>
     </section>
 
     <section>
@@ -88,7 +105,7 @@ function search() {
         <RouterLink v-for="t in templates" :key="t.id" :to="{ name: 'templates', params: { id: t.id } }" class="tpl card">
           <span class="u age">{{ ageRange(t.age_min, t.age_max) }}</span>
           <b>{{ t.title }}</b>
-          <span class="muted small">{{ arNum(t.duration_min) }} دقيقة · {{ arNum(t.phases.reduce((n, p) => n + p.items.length, 0)) }} أجزاء</span>
+          <span class="muted small">{{ minutesText(t.duration_min) }}، {{ partsCount(t.phases.reduce((n, p) => n + p.items.length, 0)) }}</span>
         </RouterLink>
         <p v-if="loading" class="muted">جارٍ التحميل…</p>
       </div>
@@ -107,6 +124,9 @@ function search() {
 .search .btn { min-height: 44px; }
 .next { background: var(--dark); border: 0; color: #fff; padding: 22px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .next .muted { color: var(--mint); }
+.next-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-ghost-dark { border: 1px solid var(--mint); color: #fff; background: transparent; }
+.btn-ghost-dark:hover { background: var(--g); color: #fff; }
 .eyebrow { font-size: 13px; color: var(--mint); }
 .next h2 { font-size: 20px; }
 .sec { font-size: 20px; margin-bottom: 12px; }

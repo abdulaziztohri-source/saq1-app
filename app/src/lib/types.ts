@@ -50,3 +50,40 @@ export interface InviteRequest {
 }
 
 export interface AuthUser { id: string; email: string }
+
+export type PhaseKey = 'warmup' | 'main' | 'closing'
+
+/** عنصر في وحدة تدريبية: تمرين من المكتبة أو نشاط حر بعنوان. لا بيانات لاعبين. */
+export interface SessionItem {
+  phase: PhaseKey
+  drill_id: string | null
+  custom_title: string | null
+  minutes: number
+  note: string | null
+}
+
+export interface TrainingSession {
+  id: string
+  title: string
+  age_min: number | null
+  age_max: number | null
+  session_date: string | null
+  notes: string | null
+  template_id: string | null
+  created_at: string
+  updated_at: string
+  items: SessionItem[]
+}
+
+export type SessionInput = Omit<TrainingSession, 'id' | 'created_at' | 'updated_at'> & { id: string | null }
+
+export type FeedbackKind = 'suggestion' | 'error' | 'safety' | 'other'
+export interface DrillFeedback {
+  id: string
+  drill_id: string
+  kind: FeedbackKind
+  message: string
+  status: 'new' | 'read'
+  created_at: string
+  drill?: { number: number; title: string } | null
+}

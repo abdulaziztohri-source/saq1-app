@@ -2,21 +2,23 @@
 import { onMounted, reactive, ref } from 'vue'
 import StatusBadge from '../components/StatusBadge.vue'
 import { backend } from '../lib'
-import { STATUS_LABEL, ageRange, arNum } from '../lib/labels'
+import { clearContentCache } from '../lib/content'
+import { STATUS_LABEL, ageRange, arNum, dateText, feedbackKindLabel } from '../lib/labels'
 import { BackendError } from '../lib/backend'
-import type { Drill, DrillStatus, InviteRequest } from '../lib/types'
+import type { Drill, DrillFeedback, DrillStatus, InviteRequest } from '../lib/types'
 
 // الواجهة تخفي هذه الصفحة عن غير المدير، والخادم (RLS) يرفض أي تعديل من غيره.
-const tab = ref<'drills' | 'invites' | 'requests'>('drills')
+const tab = ref<'drills' | 'invites' | 'requests' | 'feedback'>('drills')
 const drills = ref<Drill[]>([])
 const requests = ref<InviteRequest[]>([])
+const feedback = ref<DrillFeedback[]>([])
 const error = ref('')
 
 onMounted(load)
 async function load() {
   error.value = ''
   try {
-    ;[drills.value, requests.value] = await Promise.all([backend.listDrills(), backend.listInviteRequests()])
+    ;[drills.value, requests.value, feedback.value] = await Promise.all([backend.listDrills(), backend.listInviteRequests(), backend.listFeedback()])
   } catch (e) {
     error.value = e instanceof BackendError && e.code === 'forbidden' ? 'غير مصرح لك.' : 'تعذّر التحميل.'
   }
@@ -38,12 +40,25 @@ async function save(d: Drill) {
   form.busy = true
   try {
     await backend.setDrillStatus(d.id, form.status, form.reviewer.trim() || null, form.date || null)
+    clearContentCache()
     editing.value = null
     await load()
   } catch {
     form.error = 'رفض الخادم التعديل.'
   } finally {
     form.busy = false
+  }
+}
+
+// الملاحظات
+const newFeedback = () => feedback.value.filter((f) => f.status === 'new').length
+async function toggleRead(f: DrillFeedback) {
+  const status = f.status === 'new' ? 'read' : 'new'
+  try {
+    await backend.setFeedbackStatus(f.id, status)
+    f.status = status
+  } catch {
+    error.value = 'رفض الخادم التعديل.'
   }
 }
 
@@ -75,6 +90,7 @@ async function copy() {
       <button role="tab" :aria-selected="tab === 'drills'" @click="tab = 'drills'">حالة التمارين</button>
       <button role="tab" :aria-selected="tab === 'invites'" @click="tab = 'invites'">إنشاء دعوة</button>
       <button role="tab" :aria-selected="tab === 'requests'" @click="tab = 'requests'">طلبات الدعوة <span v-if="requests.length">({{ arNum(requests.length) }})</span></button>
+      <button role="tab" :aria-selected="tab === 'feedback'" @click="tab = 'feedback'">ملاحظات المدربين <span v-if="newFeedback()">({{ arNum(newFeedback()) }} جديدة)</span></button>
     </div>
     <p v-if="error" class="alert alert-error" role="alert">{{ error }}</p>
 
@@ -141,6 +157,26 @@ async function copy() {
       </div>
     </section>
 
+    <section v-else-if="tab === 'feedback'" class="card pad">
+      <p class="muted">ملاحظات المدربين على التمارين. لا يراها إلا المدير وصاحب الملاحظة.</p>
+      <p v-if="!feedback.length" class="muted">لا توجد ملاحظات.</p>
+      <ul class="rows">
+        <li v-for="f in feedback" :key="f.id" class="row" :class="{ unread: f.status === 'new' }">
+          <div class="row-main">
+            <div class="grow">
+              <span class="small">
+                <span class="kind">{{ feedbackKindLabel(f.kind) }}</span>
+                <RouterLink v-if="f.drill" :to="{ name: 'drill', params: { number: f.drill.number } }">تمرين {{ arNum(f.drill.number) }}: {{ f.drill.title }}</RouterLink>
+                · {{ dateText(f.created_at) }}
+              </span>
+              <p class="fb-msg">{{ f.message }}</p>
+            </div>
+            <button type="button" class="btn btn-ghost sm" @click="toggleRead(f)">{{ f.status === 'new' ? 'تمت القراءة' : 'إعادة كجديدة' }}</button>
+          </div>
+        </li>
+      </ul>
+    </section>
+
     <section v-else class="card pad">
       <p class="muted">الطلب لا يمنح دخولًا. أنشئ دعوة لمن تقبله وأرسلها له بنفسك.</p>
       <p v-if="!requests.length" class="muted">لا توجد طلبات.</p>
@@ -178,6 +214,9 @@ async function copy() {
 .actions { display: flex; gap: 8px; }
 .stack { display: flex; flex-direction: column; gap: 14px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.unread { box-shadow: inset 4px 0 0 var(--or); padding-inline-start: 12px; }
+.kind { font-weight: 800; color: var(--otxt); margin-inline-end: 6px; }
+.fb-msg { white-space: pre-line; margin-top: 4px; }
 .code-box { background: var(--orl); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; color: var(--otxt); }
 .code { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff; border-radius: 10px; padding: 8px 8px 8px 14px; font-family: 'Outfit', monospace; font-size: 20px; color: var(--ink); }
 </style>

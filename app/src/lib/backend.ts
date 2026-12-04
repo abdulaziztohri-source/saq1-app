@@ -1,4 +1,7 @@
-import type { AuthUser, Drill, InviteRequest, MemberRole, SessionTemplate, DrillStatus } from './types'
+import type {
+  AuthUser, Drill, DrillFeedback, DrillStatus, FeedbackKind, InviteRequest, MemberRole, SessionInput, SessionTemplate,
+  TrainingSession,
+} from './types'
 
 /** واجهة موحدة لمصدر البيانات: Supabase أو وضع العرض المحلي. */
 export interface Backend {
@@ -16,13 +19,24 @@ export interface Backend {
   requestInvite(input: { email: string; name?: string; note?: string }): Promise<void>
   listDrills(): Promise<Drill[]>
   listTemplates(): Promise<SessionTemplate[]>
+  // الوحدات التدريبية: كل مدرب يرى وحداته فقط (RLS).
+  listSessions(): Promise<TrainingSession[]>
+  getSession(id: string): Promise<TrainingSession | null>
+  /** ينشئ أو يحدّث الوحدة وعناصرها دفعة واحدة، ويعيد معرّفها. */
+  saveSession(input: SessionInput): Promise<string>
+  duplicateSession(id: string): Promise<string>
+  deleteSession(id: string): Promise<void>
+  // الملاحظات على التمارين: المدرب يرسل ويرى ملاحظاته، والمدير يرى الكل.
+  sendFeedback(input: { drillId: string; kind: FeedbackKind; message: string }): Promise<void>
+  listFeedback(): Promise<DrillFeedback[]>
   // للمدير فقط (يرفضها الخادم لغيره)
   setDrillStatus(id: string, status: DrillStatus, reviewer: string | null, reviewedAt: string | null): Promise<void>
   createInvite(input: { email?: string; maxUses: number; days: number; note?: string }): Promise<string>
   listInviteRequests(): Promise<InviteRequest[]>
+  setFeedbackStatus(id: string, status: 'new' | 'read'): Promise<void>
 }
 
-export type BackendErrorCode = 'too_many_attempts' | 'forbidden' | 'invalid_code' | 'network' | 'unknown'
+export type BackendErrorCode = 'too_many_attempts' | 'limit' | 'not_found' | 'forbidden' | 'invalid_code' | 'network' | 'unknown'
 export class BackendError extends Error {
   code: BackendErrorCode
   constructor(code: BackendErrorCode, message?: string) {

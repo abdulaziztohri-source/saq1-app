@@ -1,5 +1,6 @@
 import { reactive } from 'vue'
 import { backend } from '.'
+import { clearContentCache } from './content'
 import type { AuthUser, MemberRole } from './types'
 
 export const auth = reactive({
@@ -19,7 +20,10 @@ export function refreshAuth(): Promise<void> {
 }
 export const ensureAuth = () => (auth.ready ? Promise.resolve() : (loading ?? refreshAuth()))
 
-backend.onAuthChange(() => void refreshAuth())
+backend.onAuthChange(() => {
+  clearContentCache()
+  void refreshAuth()
+})
 
 export const isMember = () => auth.role !== null
 export const isAdmin = () => auth.role === 'admin'

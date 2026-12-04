@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import DrillCard from '../components/DrillCard.vue'
 import Icon from '../components/Icon.vue'
 import { backend } from '../lib'
-import { AGES, GOALS, POSITIONS, arNum, drillCount, goalLabel, positionLabel } from '../lib/labels'
+import { AGES, GOALS, POSITIONS, arNum, drillCount, goalLabel, norm, positionLabel } from '../lib/labels'
 import type { Drill } from '../lib/types'
 
 const route = useRoute()
@@ -44,7 +44,6 @@ onMounted(async () => {
   }
 })
 
-const norm = (s: string) => s.replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').toLowerCase()
 
 const results = computed(() => {
   const term = norm(q.value.trim())
