@@ -15,6 +15,9 @@ const step = ref<Step>(auth.user && !auth.role ? 'invite' : 'details')
 const email = ref(auth.user?.email ?? '')
 const invite = ref('')
 const otp = ref('')
+// الرمز من ٦ إلى ٨ أرقام حسب إعداد Supabase. نقبل الأرقام العربية ونحذف المسافات.
+const otpClean = computed(() => otp.value.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\D/g, ''))
+const otpOk = computed(() => /^\d{6,8}$/.test(otpClean.value))
 const busy = ref(false)
 const error = ref('')
 const info = ref('')
@@ -41,7 +44,7 @@ async function sendCode() {
   try {
     await backend.sendLoginCode(email.value.trim().toLowerCase())
     step.value = 'verify'
-    info.value = 'أرسلنا رمز تحقق من ٦ أرقام إلى بريدك.'
+    info.value = 'أرسلنا رمز تحقق إلى بريدك.'
   } catch (e) {
     error.value = message(e)
   } finally {
@@ -53,7 +56,7 @@ async function verify() {
   error.value = ''
   busy.value = true
   try {
-    await backend.verifyLoginCode(email.value.trim().toLowerCase(), otp.value.trim())
+    await backend.verifyLoginCode(email.value.trim().toLowerCase(), otpClean.value)
     await refreshAuth()
     if (auth.role) return void router.replace(safeNext())
     if (invite.value.trim()) return void (await redeem())
@@ -125,11 +128,11 @@ async function switchAccount() {
           <p class="muted">{{ info }} <span class="ltr">{{ email }}</span></p>
           <form class="stack" @submit.prevent="verify" novalidate>
             <label class="field">رمز التحقق
-              <input v-model="otp" class="input ltr otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="••••••" />
+              <input v-model="otp" class="input ltr otp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="••••••" />
               <small v-if="backend.mode === 'demo'">وضع العرض: الرمز 000000</small>
             </label>
             <p v-if="error" class="alert alert-error" role="alert">{{ error }}</p>
-            <button class="btn btn-primary btn-block" :disabled="busy || otp.trim().length < 6">{{ busy ? 'جارٍ التحقق…' : 'ادخل' }}</button>
+            <button class="btn btn-primary btn-block" :disabled="busy || !otpOk">{{ busy ? 'جارٍ التحقق…' : 'ادخل' }}</button>
           </form>
           <button type="button" class="btn btn-text" @click="step = 'details'">تغيير البريد</button>
         </template>
