@@ -128,6 +128,12 @@ with u as (update public.drill_feedback set status = 'read' returning 1)
 select pg_temp.ok((select count(*) from u) = 21, 'المدير يغيّر حالة الملاحظات');
 select pg_temp.ok((select count(*) from public.sessions) = 0, 'المدير لا يرى وحدات المدربين');
 rollback;
+do $$ begin
+  perform pg_temp.as_user('00000000-0000-0000-0000-00000000000a', 'admin@test.local');
+  set local role authenticated;
+  perform pg_temp.raises($q$update public.drill_feedback set message = 'تعديل النص'$q$, 'لا أحد يعدّل نص الملاحظة');
+  perform pg_temp.raises('truncate public.sessions', 'لا أحد يفرغ جدول الوحدات');
+end $$;
 
 -- ٦. الزائر لا يستدعي دوال العضوية، والتمارين باقية بانتظار المراجعة.
 do $$ begin
@@ -135,6 +141,8 @@ do $$ begin
   perform pg_temp.raises('select public.is_member()', 'الزائر لا يستدعي is_member');
   perform pg_temp.raises('select 1 from public.sessions', 'الزائر لا يقرأ الوحدات');
   perform pg_temp.raises('select 1 from public.drill_feedback', 'الزائر لا يقرأ الملاحظات');
+  perform pg_temp.raises($q$insert into public.drill_feedback (drill_id, kind, message) values ((select id from public.drills limit 1), 'other', 'زائر')$q$, 'الزائر لا يضيف ملاحظة');
+  perform pg_temp.raises('truncate public.drill_feedback', 'الزائر لا يفرغ جدول الملاحظات');
 end $$;
 select pg_temp.ok((select count(*) from public.drills where number < 999 and status <> 'pending_review') = 0, 'كل التمارين ما زالت بانتظار المراجعة');
 \o

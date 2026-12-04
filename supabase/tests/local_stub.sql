@@ -12,3 +12,6 @@ create or replace function auth.uid() returns uuid language sql stable as
 create or replace function auth.jwt() returns jsonb language sql stable as
   $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
 grant execute on function auth.uid(), auth.jwt() to anon, authenticated;
+-- مثل Supabase: كل جدول أو دالة جديدة في public تُمنح تلقائيًا للزائر والمستخدم.
+alter default privileges in schema public grant all on tables to anon, authenticated;
+alter default privileges in schema public grant all on functions to anon, authenticated;
