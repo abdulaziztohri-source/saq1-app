@@ -1,0 +1,278 @@
+[
+ {
+  "title": "مغامرة الكرة",
+  "age_min": 6,
+  "age_max": 8,
+  "duration_min": 45,
+  "phases": [
+   {
+    "key": "warmup",
+    "title": "الإحماء",
+    "items": [
+     {
+      "title": "خلية النحل",
+      "drill_number": 14,
+      "minutes": 10
+     }
+    ]
+   },
+   {
+    "key": "main",
+    "title": "الجزء الرئيسي",
+    "items": [
+     {
+      "title": "سباق التسديد",
+      "drill_number": 10,
+      "minutes": 10
+     },
+     {
+      "title": "١ ضد ١ نحو بوابتين",
+      "drill_number": 15,
+      "minutes": 10
+     }
+    ]
+   },
+   {
+    "key": "closing",
+    "title": "الختام",
+    "items": [
+     {
+      "title": "مباراة ٣ ضد ٣ حرة",
+      "drill_number": null,
+      "minutes": 15
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "title": "مراوغة وتسديد",
+  "age_min": 9,
+  "age_max": 10,
+  "duration_min": 60,
+  "phases": [
+   {
+    "key": "warmup",
+    "title": "الإحماء",
+    "items": [
+     {
+      "title": "التمرير في مثلث",
+      "drill_number": 13,
+      "minutes": 10
+     }
+    ]
+   },
+   {
+    "key": "main",
+    "title": "الجزء الرئيسي",
+    "items": [
+     {
+      "title": "١ ضد ١ نحو بوابتين",
+      "drill_number": 15,
+      "minutes": 15
+     },
+     {
+      "title": "التسديد بلمسة أولى",
+      "drill_number": 8,
+      "minutes": 15
+     }
+    ]
+   },
+   {
+    "key": "closing",
+    "title": "الختام",
+    "items": [
+     {
+      "title": "مباراة بأربعة مرامٍ",
+      "drill_number": 20,
+      "minutes": 20
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "title": "استحواذ للناشئين",
+  "age_min": 11,
+  "age_max": 12,
+  "duration_min": 60,
+  "phases": [
+   {
+    "key": "warmup",
+    "title": "الإحماء",
+    "items": [
+     {
+      "title": "روندو ٤ ضد ١",
+      "drill_number": 11,
+      "minutes": 12
+     }
+    ]
+   },
+   {
+    "key": "main",
+    "title": "الجزء الرئيسي",
+    "items": [
+     {
+      "title": "الاستلام والدوران",
+      "drill_number": 5,
+      "minutes": 12
+     },
+     {
+      "title": "الاستحواذ مع محايدين",
+      "drill_number": 12,
+      "minutes": 16
+     }
+    ]
+   },
+   {
+    "key": "closing",
+    "title": "الختام",
+    "items": [
+     {
+      "title": "مباراة بأربعة مرامٍ",
+      "drill_number": 20,
+      "minutes": 20
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "title": "الإنهاء من العمق",
+  "age_min": 13,
+  "age_max": 15,
+  "duration_min": 75,
+  "phases": [
+   {
+    "key": "warmup",
+    "title": "الإحماء",
+    "items": [
+     {
+      "title": "روندو ٥ ضد ٢",
+      "drill_number": 11,
+      "minutes": 15
+     }
+    ]
+   },
+   {
+    "key": "main",
+    "title": "الجزء الرئيسي",
+    "items": [
+     {
+      "title": "الإنهاء من العمق",
+      "drill_number": 7,
+      "minutes": 15
+     },
+     {
+      "title": "العرضية والإنهاء",
+      "drill_number": 18,
+      "minutes": 15
+     }
+    ]
+   },
+   {
+    "key": "closing",
+    "title": "الختام",
+    "items": [
+     {
+      "title": "مباراة مصغرة: الهدف بلمستين يُحسب بهدفين",
+      "drill_number": null,
+      "minutes": 30
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "title": "الضغط والتحولات",
+  "age_min": 14,
+  "age_max": 17,
+  "duration_min": 80,
+  "phases": [
+   {
+    "key": "warmup",
+    "title": "الإحماء",
+    "items": [
+     {
+      "title": "إحماء وقائي",
+      "drill_number": null,
+      "minutes": 15
+     }
+    ]
+   },
+   {
+    "key": "main",
+    "title": "الجزء الرئيسي",
+    "items": [
+     {
+      "title": "الضغط المضاد",
+      "drill_number": 17,
+      "minutes": 12
+     },
+     {
+      "title": "الهجمة المرتدة",
+      "drill_number": 16,
+      "minutes": 16
+     }
+    ]
+   },
+   {
+    "key": "closing",
+    "title": "الختام",
+    "items": [
+     {
+      "title": "٨ ضد ٨ بقاعدة الثواني الخمس",
+      "drill_number": null,
+      "minutes": 25
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "title": "البناء والدفاع المنظم",
+  "age_min": 16,
+  "age_max": 21,
+  "duration_min": 90,
+  "phases": [
+   {
+    "key": "warmup",
+    "title": "الإحماء",
+    "items": [
+     {
+      "title": "إحماء وقائي",
+      "drill_number": null,
+      "minutes": 15
+     }
+    ]
+   },
+   {
+    "key": "main",
+    "title": "الجزء الرئيسي",
+    "items": [
+     {
+      "title": "الخروج بالكرة",
+      "drill_number": 9,
+      "minutes": 20
+     },
+     {
+      "title": "حركة خط الدفاع",
+      "drill_number": 4,
+      "minutes": 20
+     }
+    ]
+   },
+   {
+    "key": "closing",
+    "title": "الختام",
+    "items": [
+     {
+      "title": "١١ ضد ١١ أو ٩ ضد ٩ بمواقف من البداية",
+      "drill_number": null,
+      "minutes": 30
+     }
+    ]
+   }
+  ]
+ }
+]
