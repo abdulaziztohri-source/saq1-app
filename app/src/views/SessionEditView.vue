@@ -7,7 +7,7 @@ import StatusBadge from '../components/StatusBadge.vue'
 import { backend } from '../lib'
 import { BackendError } from '../lib/backend'
 import { loadDrills, loadTemplates } from '../lib/content'
-import { AGES, NO_PLAYER_DATA, PHASES, ageRange, minutesText, norm, partsCount } from '../lib/labels'
+import { AGES, NO_PLAYER_DATA, PHASES, ageRange, arNum, minutesText, norm, partsCount } from '../lib/labels'
 import { itemTitle, itemsFromTemplate, totalMinutes } from '../lib/sessions'
 import type { Drill, PhaseKey, SessionItem } from '../lib/types'
 
@@ -28,6 +28,13 @@ const loading = ref(true)
 const notFound = ref(false)
 const error = ref('')
 const saved = ref(route.query.saved === '1')
+const titleError = ref(false)
+const titleInput = ref<HTMLInputElement | null>(null)
+const TITLE_MSG = 'اكتب عنوانًا للوحدة.'
+function clearTitleError() {
+  titleError.value = false
+  if (error.value === TITLE_MSG) error.value = ''
+}
 const busy = ref(false)
 const dirty = ref(false)
 
@@ -103,6 +110,13 @@ const canMove = (r: Row, dir: -1 | 1) => {
   const i = same.indexOf(r)
   return !!same[i + dir] || (dir === -1 ? r.phase !== 'warmup' : r.phase !== 'closing')
 }
+// حقل الدقائق يعرض الأرقام العربية مثل بقية الصفحة، ويقبل الكتابة بأيّ الشكلين.
+function setMinutes(r: Row, e: Event) {
+  const el = e.target as HTMLInputElement
+  const digits = el.value.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\D/g, '').slice(0, 3)
+  r.minutes = digits ? Number(digits) : 0
+  el.value = digits ? arNum(digits) : ''
+}
 const removeRow = (r: Row) => (rows.value = rows.value.filter((x) => x !== r))
 function addCustom(phase: PhaseKey) {
   rows.value.push(toRow({ phase, drill_id: null, custom_title: '', minutes: 10, note: null }))
@@ -130,7 +144,11 @@ function pick(d: Drill) {
 }
 
 function validate(): string {
-  if (!form.title.trim()) return 'اكتب عنوانًا للوحدة.'
+  titleError.value = !form.title.trim()
+  if (titleError.value) {
+    titleInput.value?.focus()
+    return TITLE_MSG
+  }
   if (form.age_min && form.age_max && form.age_min > form.age_max) return 'الفئة العمرية غير صحيحة: «من» أكبر من «إلى».'
   if (rows.value.length > 30) return 'الحد الأقصى ٣٠ جزءًا في الوحدة.'
   for (const r of rows.value) {
@@ -161,8 +179,12 @@ async function save() {
     })
     dirty.value = false
     saved.value = true
-    // وحدة جديدة: ننتقل إلى رابطها الدائم (تُحمَّل من الخادم من جديد).
-    if (!id.value) await router.replace({ name: 'session-edit', params: { id: newId }, query: { saved: '1' } })
+    // وحدة جديدة: Vue Router يعيد استخدام هذا المكوّن نفسه بعد replace، فنحدّث id هنا
+    // حتى يكون الحفظ التالي تعديلًا للوحدة نفسها لا وحدة جديدة.
+    if (!id.value) {
+      id.value = newId
+      await router.replace({ name: 'session-edit', params: { id: newId }, query: { saved: '1' } })
+    }
   } catch (e) {
     error.value =
       e instanceof BackendError && e.code === 'limit'
@@ -208,7 +230,11 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onUnload))
       <section class="card meta">
         <div class="field title">
           <label for="s-title">عنوان الوحدة</label>
-          <input id="s-title" v-model="form.title" class="input" maxlength="120" required />
+          <input
+            id="s-title" ref="titleInput" v-model="form.title" class="input" :class="{ invalid: titleError }" maxlength="120" required
+            :aria-invalid="titleError" :aria-describedby="titleError ? 's-title-err' : undefined" @input="clearTitleError"
+          />
+          <small v-if="titleError" id="s-title-err" class="err">اكتب عنوانًا للوحدة.</small>
         </div>
         <div class="field">
           <label for="s-amin">الفئة من</label>
@@ -262,7 +288,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onUnload))
             <div class="item-ctl">
               <label class="mins">
                 <span class="sr-only">المدة بالدقائق</span>
-                <input v-model.number="r.minutes" type="number" min="1" max="120" step="1" inputmode="numeric" class="input mins-input ltr" />
+                <input :value="arNum(r.minutes || '')" @input="setMinutes(r, $event)" type="text" inputmode="numeric" maxlength="3" class="input mins-input" />
                 <span>د</span>
               </label>
               <button type="button" class="icon" :disabled="!canMove(r, -1)" @click="move(r, -1)" aria-label="تحريك للأعلى" title="تحريك للأعلى"><Icon name="up" :size="18" /></button>
@@ -341,11 +367,15 @@ h1 { font-size: clamp(24px, 3vw, 30px); }
 .empty-phase { font-size: 14px; }
 .phase-add { display: flex; gap: 6px; flex-wrap: wrap; }
 .phase-add .btn { display: inline-flex; align-items: center; gap: 6px; }
-.bottom-save { display: none; }
+.bottom-save { position: sticky; bottom: 16px; z-index: 5; }
+.bottom-save .btn { box-shadow: 0 6px 20px rgb(11 31 21 / 22%); }
+.invalid { border-color: var(--danger); outline: 2px solid rgb(180 35 24 / 25%); }
+.err { color: var(--danger) !important; font-weight: 700 !important; }
 
 .picker { width: min(560px, calc(100vw - 24px)); max-height: min(640px, calc(100dvh - 40px)); border: 0; border-radius: 18px; padding: 18px; box-shadow: 0 20px 60px rgb(0 0 0 / 25%); }
 .picker[open] { display: flex; flex-direction: column; gap: 12px; }
 .picker::backdrop { background: rgb(11 31 21 / 45%); }
+.picker #pk-q, .pk-head { flex-shrink: 0; }
 .pk-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .pk-head h2 { font-size: 18px; }
 .pk-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
@@ -355,11 +385,17 @@ h1 { font-size: clamp(24px, 3vw, 30px); }
 .pk-text { display: flex; flex-direction: column; font-size: 14px; }
 .pk-text b { font-size: 15px; }
 
+/* على الجهاز اللوحي والجوال: زر الحفظ أسفل الشاشة فقط، فوق شريط التنقل السفلي. */
+@media (max-width: 1180px) {
+  .head-actions .btn-primary { display: none; }
+}
+@media (max-width: 860px) {
+  .bottom-save { bottom: calc(76px + env(safe-area-inset-bottom)); }
+}
 @media (max-width: 760px) {
   .meta { grid-template-columns: 1fr 1fr; }
   .title { grid-column: 1 / -1; }
   .head-actions .btn-primary { display: none; }
-  .bottom-save { display: block; position: sticky; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 5; }
   .item-ctl { width: 100%; justify-content: flex-end; }
 }
 </style>

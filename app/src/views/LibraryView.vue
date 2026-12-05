@@ -199,6 +199,10 @@ legend { font-family: var(--hf); font-weight: 700; font-size: 15px; color: var(-
 .empty { padding: 32px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 .scrim { display: none; }
 
+/* عمود واحد على الجوال فقط؛ الجهاز اللوحي القائم يبقى عمودين أو أكثر. */
+@media (max-width: 560px) {
+  .grid { grid-template-columns: 1fr; }
+}
 @media (max-width: 860px) {
   .lib { display: block; }
   .filter-btn { display: inline-flex; }
@@ -211,6 +215,6 @@ legend { font-family: var(--hf); font-weight: 700; font-size: 15px; color: var(-
   .show-results { margin-top: 16px; }
   .scrim { display: block; position: fixed; inset: 0; background: rgb(11 31 21 / 45%); z-index: 30; }
   .ages { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .grid { grid-template-columns: 1fr; gap: 12px; }
+  .grid { gap: 12px; }
 }
 </style>
