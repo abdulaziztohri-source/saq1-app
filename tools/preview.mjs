@@ -37,7 +37,7 @@ writeFileSync(`${p}/admin.html`, head(admin));
 
 for (const page of ['coach', 'tasks', 'plans', 'season']) {
   const html = head(readFileSync(`content/${page}.html`, 'utf8').replace(/<meta name="claude:search"[^>]*>\n?/, ''));
-  let b = bar(page, 987654321, page === 'coach' ? NAMES : []);
+  let b = bar(page, 987654321, []);
   b = swap(b, 'const left=987654321', "const left=Number(new URLSearchParams(location.search).get('left'))||null");
   b = swap(b, "location.replace('/?locked=1')", "goTo('/?locked=1')");
   b = swap(b, 'if(end!==null){', "if(end===null){t.textContent='وضع المدرب';const a=document.querySelector('#sq a[href=\"/app/logout\"]');a.textContent='الأكواد';a.href='/admin.html'}\nif(end!==null){");
@@ -71,11 +71,11 @@ main.phone iframe{width:390px;max-width:100%;border-inline:1px solid #1d3a31}
 </style></head><body>
 <header><h1>نسخة المعاينة</h1>
 <div class="tabs" role="group" aria-label="طريقة العرض"><button id="user">كمشترك</button><button id="coach">كمدرب</button><button id="plans">الخطط الست</button></div>
-<p id="hint"></p><button id="size" aria-pressed="false">مقاس الجوال</button></header>
+<button id="dl" hidden>حمّل الفيديوهات</button><p id="hint"></p><button id="size" aria-pressed="false">مقاس الجوال</button></header>
 <main id="m"><iframe id="f" title="صفحات الموقع"></iframe></main>
 <script>{
 const NAMES=${JSON.stringify(NAMES)},PART=${PART},H=36e5,KEY='saq1-preview';
-const $=i=>document.getElementById(i),now=()=>Date.now(),iso=t=>new Date(t).toISOString();
+let saver=null;const $=i=>document.getElementById(i),now=()=>Date.now(),iso=t=>new Date(t).toISOString();
 // أكواد تجريبية للبداية، وتنحفظ في هذا المتصفح فقط
 const seed=()=>[
 {id:'1',code:'NASHEEN2027',name:'مشترك تجريبي',hours:168,createdAt:iso(now()),activatedAt:null,disabled:false},
@@ -98,7 +98,7 @@ if(s==='expired')return err(403,'انتهت مدة هذا الكود. تواصل
 if(url==='/api/admin/login'){st.admin=true;return[200,{ok:true}]}
 if(url==='/api/admin/logout'){st.admin=false;return[200,{ok:true}]}
 if(!st.admin)return err(401,'سجّل دخول المدرب أولًا');
-if(url==='/api/admin/videos')return[200,{part:PART,videos:NAMES.map(name=>({name,ready:false}))}];
+if(url==='/api/admin/videos')return[200,{part:PART,videos:NAMES.map(name=>({name,ready:true}))}];
 if(url!=='/api/admin/codes')return err(404,'غير موجود');
 if(m==='GET')return[200,{codes:st.codes.map(view)}];
 if(m==='POST'){const code=b.code?norm(b.code):gen();if(!/^[A-Z0-9]{6,24}$/.test(code))return err(400,'الكود من 6 إلى 24 خانة: أحرف إنجليزية وأرقام فقط');if(!okH(b.hours))return err(400,'اكتب عدد ساعات صحيح');if(st.codes.some(c=>c.code===code))return err(409,'هذا الكود موجود من قبل');
@@ -112,7 +112,7 @@ if(path==='/admin.html'){st.role='coach';src='admin.html'}
 else if(pg==='logout')st.user=null;
 else if(path.startsWith('/app/')){if(st.role==='coach'&&st.admin)src=pg+'.html';else{const c=st.codes.find(x=>x.id===st.user);src=c&&status(c)==='active'?pg+'.html?left='+(expiry(c)-now()):'login.html?locked=1'}}
 save();$('f').src='p/'+src;paint()};
-const paint=()=>{for(const r of['user','coach'])$(r).setAttribute('aria-pressed',st.role===r);
+const paint=()=>{$('dl').hidden=!saver||st.role!=='coach';for(const r of['user','coach'])$(r).setAttribute('aria-pressed',st.role===r);
 $('hint').innerHTML=st.role==='user'?'ادخل بالكود <b>NASHEEN2027</b>، أو بأي كود تنشئه كمدرب. تجربة فقط، وموقعك ما يتأثر.':st.admin?'أنشئ كودًا أو مدده أو أوقفه، ثم جرّبه من «كمشترك». تجربة فقط، وموقعك ما يتأثر.':'اكتب أي كلمة سر للدخول. هنا تجربة فقط.'};
 const theme=()=>$('f').contentWindow?.postMessage({theme:document.documentElement.dataset.theme||''},'*');
 addEventListener('message',e=>{if(e.source!==$('f').contentWindow)return;const d=e.data||{};if(d.hi)theme();if(d.go)go(d.go);if(d.id){const[s,b]=api(d.url,d.method,d.body);save();paint();$('f').contentWindow.postMessage({id:d.id,status:s,body:b},'*')}});
@@ -121,6 +121,17 @@ $('user').onclick=()=>{st.role='user';const c=st.codes.find(x=>x.id===st.user);g
 // اختصار: يفتح الخطط مباشرة بدخول تجريبي
 $('plans').onclick=()=>{st.role='user';let c=st.codes.find(x=>x.id===st.user);if(!c||status(c)!=='active'){c=st.codes.find(x=>status(x)==='active');if(!c){c={id:gen(),code:gen(),name:'دخول سريع',hours:168,createdAt:iso(now()),activatedAt:iso(now()),disabled:false};st.codes.unshift(c)}st.user=c.id}go('/app/plans')};
 $('coach').onclick=()=>go('/admin.html');
+// يجمع الفيديوهات في ملف ZIP واحد بدون ضغط، ثم يحفظه بضغطة ثانية
+const CT=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
+const crc=u=>{let c=~0;for(let i=0;i<u.length;i++)c=CT[(c^u[i])&255]^(c>>>8);return~c>>>0};
+const rec=(sig,vals)=>{const d=new DataView(new ArrayBuffer(4+vals.reduce((a,[n])=>a+n,0)));d.setUint32(0,sig,true);let o=4;for(const[n,v]of vals){n===2?d.setUint16(o,v,true):d.setUint32(o,v,true);o+=n}return d.buffer};
+async function pack(){const out=[],dir=[];let off=0,dl=0;for(let i=0;i<NAMES.length;i++){$('dl').textContent='يجهز '+(i+1)+' من '+NAMES.length;const r=await fetch('p/v/'+NAMES[i]+'.mp4');if(!r.ok)throw new Error(NAMES[i]);const b=await r.arrayBuffer(),n=new TextEncoder().encode(NAMES[i]+'.mp4');
+const base=[[2,0],[2,0],[2,0],[2,0x5c21],[4,crc(new Uint8Array(b))],[4,b.byteLength],[4,b.byteLength],[2,n.length],[2,0]],h=rec(0x04034b50,[[2,20],...base]);
+const c=rec(0x02014b50,[[2,20],[2,20],...base,[2,0],[2,0],[2,0],[4,0],[4,off]]);out.push(h,n,new Blob([b]));dir.push(c,n);off+=h.byteLength+n.length+b.byteLength;dl+=c.byteLength+n.length}
+return new Blob([...out,...dir,rec(0x06054b50,[[2,0],[2,0],[2,NAMES.length],[2,NAMES.length],[4,dl],[4,off],[2,0]])],{type:'application/zip'})}
+let zip=null;$('dl').onclick=async e=>{const b=e.target;b.disabled=true;try{if(!zip){zip=await pack();b.textContent='جاهز، اضغط للحفظ'}else{await saver.save({filename:'videos.zip',data:zip});b.textContent='انحفظ videos.zip'}}
+catch(x){b.textContent=x&&x.code==='host_unavailable'?'افتح الصفحة من Chrome للحفظ':zip?'ما انحفظ، اضغط للحفظ':'تعذر التجهيز، حاول مرة ثانية'}b.disabled=false};
+Promise.resolve(window.claude?.use?.('downloads')).then(d=>{saver=d||null;paint()}).catch(()=>{});
 $('size').onclick=e=>e.target.setAttribute('aria-pressed',$('m').classList.toggle('phone'));
 st.role==='coach'?go('/admin.html'):$('user').onclick();
 }</script></body></html>`);

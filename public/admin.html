@@ -13,7 +13,7 @@ main{padding-block:20px 50px}h2{font-size:24px;font-weight:800;margin-block:28px
 <h2>كود جديد</h2><form id="new" class="box"><label>اسم المشترك<input name="name" maxlength="80" placeholder="اختياري"></label><label>المدة بالساعات<input name="hours" type="number" inputmode="decimal" min="0.1" max="17568" step="any" value="24" required></label><label>الكود<input name="code" maxlength="24" dir="ltr" placeholder="اتركه فاضي ويتولد لحاله"></label>
 <div class="q w" id="quick"></div><button class="go w">أنشئ الكود</button><p class="msg w" role="alert"></p></form>
 <h2>الأكواد <span id="n"></span></h2><div id="list"></div><p style="margin-top:12px" class="a"><button id="save">نزّل نسخة codes.json</button></p>
-<h2>الفيديوهات</h2><div class="box"><p>اختر ملفات الفيديو بنفس أسمائها، مثل <bdi>session-1.mp4</bdi>، وتقدر تختارها كلها مرة وحدة.</p><label style="margin-block:10px">الملفات<input type="file" id="files" accept="video/mp4" multiple></label><p class="msg" id="vm" role="status"></p><div id="vids"></div></div>
+<h2>الفيديوهات</h2><div class="box"><p>اختر ملف <bdi>videos.zip</bdi> بدون فك الضغط، أو ملفات الفيديو بأسمائها مثل <bdi>session-1.mp4</bdi>. لا تقفل الصفحة إلى أن ينتهي الرفع. وإذا انقطع، اختر نفس الملف ويكمل الباقي.</p><label style="margin-block:10px">الملفات<input type="file" id="files" accept="video/mp4,application/zip,.zip" multiple></label><p class="msg" id="vm" role="status"></p><div id="vids"></div></div>
 </div></main><div id="toast" role="status" hidden></div>
 <script>
 const $=i=>document.getElementById(i),ST={new:'لم يُستخدم',active:'شغّال',expired:'منتهي',disabled:'موقوف'};let codes=[];
@@ -39,10 +39,19 @@ $('new').onsubmit=async e=>{e.preventDefault();const f=e.target,m=f.querySelecto
 for(const[t,h]of[['ساعتان',2],['يوم',24],['3 أيام',72],['أسبوع',168],['شهر',720],['3 شهور',2160],['سنة',8760]]){const b=el('button',t);b.type='button';b.onclick=()=>$('new').hours.value=h;$('quick').append(b)}
 $('save').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({codes},null,2)],{type:'application/json'}));a.download='codes.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)};
 $('out').onclick=async()=>{await api('logout','POST').catch(()=>{});location.reload()};
-$('files').onchange=async e=>{const fs=[...e.target.files],bad=[];e.target.disabled=true;try{const names=(await videos()).map(v=>v.name);
-for(const f of fs){const n=f.name.replace(/\.mp4$/i,'').toLowerCase();if(!names.includes(n)){bad.push(f.name);continue}
+/* يقرأ الفيديوهات من ملف ZIP بدون تحميله كله في الذاكرة */
+async function unzip(z){const err=()=>new Error('ملف ZIP غير مكتمل أو تالف، حمّله من جديد'),view=async(a,b)=>new DataView(await z.slice(a,b).arrayBuffer()),from=Math.max(0,z.size-65557),t=await view(from,z.size);
+let p=t.byteLength-22;while(p>=0&&t.getUint32(p,true)!==0x06054b50)p--;if(p<0)throw err();
+const n=t.getUint16(p+10,true),at=t.getUint32(p+16,true),c=await view(at,at+t.getUint32(p+12,true)),out=[];
+for(let i=0,o=0;i<n;i++){if(c.getUint32(o,true)!==0x02014b50)throw err();const how=c.getUint16(o+10,true),size=c.getUint32(o+20,true),nl=c.getUint16(o+28,true),lo=c.getUint32(o+42,true),name=new TextDecoder().decode(new Uint8Array(c.buffer,o+46,nl)).split('/').pop();
+o+=46+nl+c.getUint16(o+30,true)+c.getUint16(o+32,true);if(!/^[^._].*\.mp4$/i.test(name))continue;
+const h=await view(lo,lo+30),s=lo+30+h.getUint16(26,true)+h.getUint16(28,true);let b=z.slice(s,s+size);if(b.size!==size)throw err();
+if(how===8)b=await new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();else if(how)throw err();out.push({name,data:b,zip:true})}return out}
+$('files').onchange=async e=>{const fs=[],bad=[];e.target.disabled=true;try{for(const f of e.target.files)/\.zip$/i.test(f.name)?fs.push(...await unzip(f)):fs.push({name:f.name,data:f});const list=await videos(),names=list.map(v=>v.name);
+for(const {name,data:f,zip} of fs){const n=name.replace(/\.mp4$/i,'').toLowerCase();if(!names.includes(n)){bad.push(name);continue}
+if(zip&&list.find(v=>v.name===n).ready)continue;
 const up=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10).padEnd(8,'0'),P=videos.part,k=Math.ceil(f.size/P);
-for(let i=0;i<k;i++){$('vm').textContent='يرفع '+f.name+' '+Math.round(i/k*100)+'%';for(let t=0;;t++)try{await api(`videos?name=${n}&upload=${up}&i=${i}`,'PUT',f.slice(i*P,(i+1)*P));break}catch(x){if(t>=2)throw x}}
+for(let i=0;i<k;i++){$('vm').textContent='يرفع '+name+' ('+(fs.findIndex(x=>x.name===name)+1)+' من '+fs.length+') '+Math.round(i/k*100)+'%';for(let t=0;;t++)try{await api(`videos?name=${n}&upload=${up}&i=${i}`,'PUT',f.slice(i*P,(i+1)*P));break}catch(x){if(t>=2)throw x}}
 await api(`videos?name=${n}&upload=${up}&size=${f.size}`,'POST');await videos()}
 $('vm').textContent=bad.length?'ما عرفت هذه الأسماء: '+bad.join('، '):'تم الرفع'}catch(x){$('vm').textContent='توقف الرفع: '+x.message}e.target.disabled=false;e.target.value=''};
 load().then(videos).catch(gate);
