@@ -1,0 +1,107 @@
+import test, { before, after, mock } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { seal, open } from '../lib/crypto.mjs';
+
+// خزنة وهمية بسر وهمي، فالاختبار ما يحتاج السر الحقيقي
+const SECRET = 'test-secret-test-secret-test-secret!';
+process.env.SITE_SECRET = SECRET;
+const root = mkdtempSync(join(tmpdir(), 'vault-'));
+mkdirSync(join(root, 'vault'));
+for (const [n, d] of [['coach.html', gzipSync('<body>COACH</body>')], ['tasks.html', gzipSync('<body>TASKS-SECRET</body>')], ['v/x-1.mp4', Buffer.from('0123456789')]]) writeFileSync(join(root, 'vault', `${n.replaceAll('/', '__')}.enc`), seal(SECRET, n, d));
+process.chdir(root);
+
+let S, admin;
+const req = (p, o = {}) => fetch(S.base + p, { redirect: 'manual', ...o });
+const send = (p, method, body, cookie = '') => req(p, { method, headers: { 'content-type': 'application/json', cookie }, body: JSON.stringify(body) });
+const jar = (r) => r.headers.getSetCookie()[0].split(';')[0];
+const make = async (o) => (await (await send('/api/admin/codes', 'POST', o, admin)).json()).code;
+
+before(async () => {
+  const { start } = await import('./server.mjs');
+  S = await start();
+  admin = jar(await send('/api/admin/login', 'POST', { password: SECRET }));
+});
+after(() => S.stop());
+
+test('بدون كود: لا صفحات ولا فيديو ولا أكواد', async () => {
+  for (const p of ['/app/tasks', '/app/coach', '/app/v/x-1.mp4', '/app/anything']) {
+    for (const cookie of ['', 'saq1=abc.def', 'saq1_admin=e30.x']) {
+      const r = await req(p, { headers: { cookie } });
+      assert.ok([302, 401].includes(r.status), p);
+      assert.doesNotMatch(await r.text(), /SECRET|COACH|0123/);
+    }
+  }
+  assert.equal((await req('/api/admin/codes')).status, 401);
+  assert.equal((await send('/api/admin/login', 'POST', { password: 'no' })).status, 401);
+  assert.equal((await send('/api/login', 'POST', { code: 'WRONG123' })).status, 401);
+});
+
+test('المدة تبدأ من أول دخول وتنتهي في وقتها', async () => {
+  const c = await make({ hours: 2, code: 'abc-1234' });
+  assert.equal(c.code, 'ABC1234'); assert.equal(c.status, 'new');
+  const r = await send('/api/login', 'POST', { code: ' abc ١٢٣٤ ' });
+  assert.equal(r.status, 200);
+  const cookie = jar(r);
+  assert.match(await (await req('/app/tasks', { headers: { cookie } })).text(), /TASKS-SECRET/);
+  assert.equal((await req('/api/admin/codes', { headers: { cookie } })).status, 401);
+  const first = (await r.json()).expiresAt;
+  assert.equal((await (await send('/api/login', 'POST', { code: 'ABC1234' })).json()).expiresAt, first);
+  const now = Date.now();
+  mock.timers.enable({ apis: ['Date'], now: now + 1.9 * 3600e3 });
+  assert.equal((await req('/app/tasks', { headers: { cookie } })).status, 200);
+  mock.timers.setTime(now + 2.01 * 3600e3);
+  assert.equal((await req('/app/tasks', { headers: { cookie } })).status, 302);
+  assert.equal((await send('/api/login', 'POST', { code: 'ABC1234' })).status, 403);
+  mock.timers.reset();
+});
+
+test('الإيقاف والحذف يسريان فورًا', async () => {
+  const c = await make({ hours: 5 });
+  const cookie = jar(await send('/api/login', 'POST', { code: c.code }));
+  const st = async () => (await req('/app/coach', { headers: { cookie } })).status;
+  assert.equal(await st(), 200);
+  await send('/api/admin/codes', 'PATCH', { id: c.id, disabled: true }, admin); assert.equal(await st(), 302);
+  await send('/api/admin/codes', 'PATCH', { id: c.id, disabled: false }, admin); assert.equal(await st(), 200);
+  await send('/api/admin/codes', 'DELETE', { id: c.id }, admin); assert.equal(await st(), 302);
+  await make({ hours: 5, code: c.code }); // نفس الكود من جديد لا يحيي الدخول القديم
+  assert.equal(await st(), 302);
+});
+
+test('مدخلات خاطئة وتكرار', async () => {
+  for (const hours of [0, -1, '5', null, 1e9]) assert.equal((await send('/api/admin/codes', 'POST', { hours }, admin)).status, 400);
+  await make({ hours: 1, code: 'DUPDUP' });
+  assert.equal((await send('/api/admin/codes', 'POST', { hours: 1, code: 'dupdup' }, admin)).status, 409);
+});
+
+test('إنشاء متزامن لا يضيع أي كود', async () => {
+  const made = await Promise.all([1, 2, 3, 4].map((h) => make({ hours: h })));
+  const { codes } = await (await req('/api/admin/codes', { headers: { cookie: admin } })).json();
+  for (const m of made) assert.ok(codes.some((c) => c.id === m.id));
+});
+
+test('الفيديو: نطاقات ورفع على أجزاء', async () => {
+  const get = (n, range) => req(`/app/v/${n}.mp4`, { headers: { cookie: admin, ...(range && { range }) } });
+  let r = await get('x-1', 'bytes=2-4');
+  assert.equal(r.status, 206); assert.equal(r.headers.get('content-range'), 'bytes 2-4/10'); assert.equal(await r.text(), '234');
+  assert.equal((await get('x-1', 'bytes=50-')).status, 416);
+  assert.equal(await (await get('x-1')).text(), '0123456789');
+  assert.equal((await get('session-1')).status, 404);
+  const P = 3 * 1024 * 1024, data = Buffer.alloc(P + 100, 7); data[P] = 9;
+  const put = (i, d) => req(`/api/admin/videos?name=session-1&upload=upload-01&i=${i}`, { method: 'PUT', headers: { cookie: admin }, body: d });
+  await put(0, data.subarray(0, P));
+  const done = () => req(`/api/admin/videos?name=session-1&upload=upload-01&size=${data.length}`, { method: 'POST', headers: { cookie: admin } });
+  assert.equal((await done()).status, 409);
+  await put(1, data.subarray(P)); assert.equal((await done()).status, 200);
+  r = await get('session-1', 'bytes=0-'); assert.equal(r.headers.get('content-range'), `bytes 0-${P - 1}/${data.length}`);
+  r = await get('session-1', `bytes=${P}-`); assert.equal(Buffer.from(await r.arrayBuffer())[0], 9);
+  assert.ok(Buffer.from(await (await get('session-1')).arrayBuffer()).equals(data));
+});
+
+test('الخزنة لا تُفتح بسر خاطئ', () => {
+  assert.throws(() => open('x'.repeat(40), 'a', seal(SECRET, 'a', Buffer.from('hi'))));
+  assert.ok(existsSync('vault'));
+});
