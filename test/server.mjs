@@ -15,7 +15,7 @@ export async function start(port = 0) {
   const u = `http://localhost:${bp}`;
   process.env.NETLIFY_BLOBS_CONTEXT = Buffer.from(JSON.stringify({ edgeURL: u, uncachedEdgeURL: u, siteID: 's', token: 't' })).toString('base64');
   const mods = await Promise.all(['login', 'admin', 'app'].map((n) => import(`../netlify/functions/${n}.mjs`)));
-  const type = { html: 'text/html', css: 'text/css', js: 'text/javascript', png: 'image/png', woff: 'font/woff' };
+  const type = { html: 'text/html', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', png: 'image/png', woff: 'font/woff' };
   const srv = http.createServer(async (q, s) => {
     try {
       const url = new URL(q.url, `http://${q.headers.host}`);

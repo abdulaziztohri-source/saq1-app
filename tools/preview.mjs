@@ -25,7 +25,7 @@ let login = local(readFileSync('public/index.html', 'utf8'));
 login = swap(login, "location.href='/app/identity'", "goTo('/app/identity')");
 login = swap(login, "history.replaceState(null,'','/')", '0');
 login = swap(login, '</form>', '<p><b>للتجربة:</b> اكتب <bdi dir="ltr">NASHEEN2027</bdi>، أو أي كود تنشئه كمدرب.</p></form>');
-login = swap(login, '</body>', `<link rel="stylesheet" href="assets/menu.css"><style>body{padding-top:0}.br{padding-inline-start:56px}</style><button id="sqm" aria-expanded="false" aria-controls="sn" aria-label="افتح القائمة"><i></i><i></i><i></i></button><nav id="sn" aria-label="قائمة المعاينة"><div class="hd0"></div>${PV.replace('<details', '<details open')}</nav><div id="sb"></div><script src="assets/menu.js"></script></body>`);
+login = swap(login, '</body>', `<link rel="stylesheet" href="assets/menu.css"><style>body{padding-top:0}.top{padding-top:66px!important}</style><button id="sqm" aria-expanded="false" aria-controls="sn" aria-label="افتح القائمة"><i></i><i></i><i></i></button><nav id="sn" aria-label="قائمة المعاينة"><div class="hd0"><img src="assets/logo.svg" alt="Space Foot ++"></div>${PV.replace('<details', '<details open')}</nav><div id="sb"></div><script src="assets/menu.js"></script></body>`);
 writeFileSync(`${p}/login.html`, head(login));
 
 let admin = local(readFileSync('public/admin.html', 'utf8'));
@@ -53,17 +53,17 @@ for (const page of ['identity', 'coach', 'tasks', 'plans', 'season']) {
 }
 
 writeFileSync(`${out}/index.html`, `<!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>معاينة موقع المدرب</title>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>معاينة موقع المدرب | ⁦Space Foot ++⁩</title>
 <meta name="claude:search" content="نسخة تجربة من موقع مدرب كرة قدم قبل تحديثه. يفتحها المدرب كمشترك أو كمدرب، ويجرب الأكواد ويبني هوية فريقه ويتصفح الخطط ومهام اللاعبين والموسم والفيديوهات. Preview and staging copy of a football coaching subscription site.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:B;font-weight:500;src:url(p/assets/b500.woff) format('woff')}
 @font-face{font-family:B;font-weight:800;src:url(p/assets/b800.woff) format('woff')}
-:root{color-scheme:light dark;--bg:light-dark(#f5f1e8,#12211c)}
+:root{color-scheme:light dark;--bg:light-dark(#E9F0EB,#0A2016)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--bg);font:500 16px/1.45 B,Tahoma,sans-serif;overflow:hidden}
-button{font:800 16px B,Tahoma,sans-serif;min-height:48px;padding:4px 16px;border:0;background:#d9a441;color:#1d3a31;cursor:pointer}
+button{font:800 16px B,Tahoma,sans-serif;min-height:48px;padding:4px 16px;border:0;background:#F26B1D;color:#0B2A1C;cursor:pointer}
 button:focus-visible{outline:3px solid #fff;outline-offset:-3px}[hidden],body.full #dl{display:none}
 main{flex:1;min-height:0;display:flex;justify-content:center}
 iframe{border:0;width:100%;height:100%;background:var(--bg)}
