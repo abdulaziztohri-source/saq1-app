@@ -67,10 +67,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}
 main{flex:1;min-height:0;display:flex;justify-content:center}
 iframe{border:0;width:100%;height:100%;background:var(--bg)}
 main.phone iframe{width:390px;max-width:100%;border-inline:1px solid #1d3a31}
-@media(max-width:560px){#size{display:none}h1{font-size:17px}.tabs{flex:1}.tabs button{flex:1}#hint{flex-basis:100%}}
+@media(max-width:560px){.tabs button{padding-inline:6px}h1{flex-basis:100%}#size{display:none}h1{font-size:17px}.tabs{flex:1}.tabs button{flex:1}#hint{flex-basis:100%}}
 </style></head><body>
 <header><h1>نسخة المعاينة</h1>
-<div class="tabs" role="group" aria-label="طريقة العرض"><button id="user">كمشترك</button><button id="coach">كمدرب</button></div>
+<div class="tabs" role="group" aria-label="طريقة العرض"><button id="user">كمشترك</button><button id="coach">كمدرب</button><button id="plans">الخطط الست</button></div>
 <p id="hint"></p><button id="size" aria-pressed="false">مقاس الجوال</button></header>
 <main id="m"><iframe id="f" title="صفحات الموقع"></iframe></main>
 <script>{
@@ -118,6 +118,8 @@ const theme=()=>$('f').contentWindow?.postMessage({theme:document.documentElemen
 addEventListener('message',e=>{if(e.source!==$('f').contentWindow)return;const d=e.data||{};if(d.hi)theme();if(d.go)go(d.go);if(d.id){const[s,b]=api(d.url,d.method,d.body);save();paint();$('f').contentWindow.postMessage({id:d.id,status:s,body:b},'*')}});
 const themeWatch=new MutationObserver(theme);themeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 $('user').onclick=()=>{st.role='user';const c=st.codes.find(x=>x.id===st.user);go(c&&status(c)==='active'?'/app/coach':'/')};
+// اختصار: يفتح الخطط مباشرة بدخول تجريبي
+$('plans').onclick=()=>{st.role='user';let c=st.codes.find(x=>x.id===st.user);if(!c||status(c)!=='active'){c=st.codes.find(x=>status(x)==='active');if(!c){c={id:gen(),code:gen(),name:'دخول سريع',hours:168,createdAt:iso(now()),activatedAt:iso(now()),disabled:false};st.codes.unshift(c)}st.user=c.id}go('/app/plans')};
 $('coach').onclick=()=>go('/admin.html');
 $('size').onclick=e=>e.target.setAttribute('aria-pressed',$('m').classList.toggle('phone'));
 st.role==='coach'?go('/admin.html'):$('user').onclick();
