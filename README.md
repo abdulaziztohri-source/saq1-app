@@ -20,6 +20,7 @@
 
 ## الملفات
 - `vault/`: المحتوى مشفّر بـ AES-256-GCM.
+- `lib/identity.mjs`: هوية الفريق التي يبنيها كل مشترك، محفوظة برقم كوده في Netlify Blobs.
 - `netlify/functions/`: `login` للدخول، `admin` للأكواد والفيديوهات، `app` للصفحات المحمية.
 - لتحديث المحتوى: ضع الملفات في `content/` (مستثنى من git) ثم `SITE_SECRET=... npm run encrypt`.
 - الاختبارات: `npm install && npm test`. تشغيل محلي: `SITE_SECRET=... node test/server.mjs`.

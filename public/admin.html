@@ -6,7 +6,7 @@ main{padding-block:20px 50px}h2{font-size:24px;font-weight:800;margin-block:28px
 #list{display:grid;gap:10px}.c{display:grid;grid-template-columns:1.1fr 1.4fr auto;gap:6px 16px;align-items:center}.c code{font:800 21px/1.4 ui-monospace,monospace;letter-spacing:1px;direction:ltr;display:block;text-align:right;overflow-wrap:anywhere}.c small{display:block;color:var(--mut);font-size:15px}.st{font-weight:800}.active .st{color:var(--te)}.expired .st,.disabled .st{color:var(--bad)}.a{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 .v{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--ln)}.v b{direction:ltr}#in{max-width:460px;margin:30px auto;display:grid;gap:12px}#toast{position:fixed;inset-inline:16px;bottom:16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:#1d3a31;color:#fff;border:1px solid var(--go);border-radius:12px;padding:10px 18px;font-weight:700}
 @media(max-width:700px){#new,.c{grid-template-columns:1fr}.a{justify-content:flex-start}}</style></head><body>
-<header class="top"><div class="in"><div class="br"><img src="/assets/logo.png" alt=""><div><h1>لوحة الأكواد</h1><p>خاصة بالمدرب</p></div></div><nav id="nav" hidden><a href="/app/coach">افتح الملف</a><button id="out">خروج</button></nav></div></header>
+<header class="top"><div class="in"><div class="br"><img src="/assets/logo.png" alt=""><div><h1>لوحة الأكواد</h1><p>خاصة بالمدرب</p></div></div><nav id="nav" hidden><a href="/app/identity">افتح الملف</a><button id="out">خروج</button></nav></div></header>
 <main class="in">
 <form id="in" class="box" hidden><h2>دخول المدرب</h2><label>كلمة السر<input type="password" name="password" autocomplete="current-password" required></label><button class="go">ادخل</button><p class="msg" role="alert"></p></form>
 <div id="panel" hidden>
@@ -48,7 +48,7 @@ o+=46+nl+c.getUint16(o+30,true)+c.getUint16(o+32,true);if(!/^[^._].*\.mp4$/i.tes
 const h=await view(lo,lo+30),s=lo+30+h.getUint16(26,true)+h.getUint16(28,true);let b=z.slice(s,s+size);if(b.size!==size)throw err();
 if(how===8)b=await new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();else if(how)throw err();out.push({name,data:b,zip:true})}return out}
 $('files').onchange=async e=>{const fs=[],bad=[];e.target.disabled=true;try{for(const f of e.target.files)/\.zip$/i.test(f.name)?fs.push(...await unzip(f)):fs.push({name:f.name,data:f});const list=await videos(),names=list.map(v=>v.name);
-for(const {name,data:f,zip} of fs){const n=name.replace(/\.mp4$/i,'').toLowerCase();if(!names.includes(n)){bad.push(name);continue}
+for(const {name,data:f,zip} of fs){const n=name.replace(/\.mp4$/i,'').toLowerCase();if(n==='identity')continue;if(!names.includes(n)){bad.push(name);continue}
 if(zip&&list.find(v=>v.name===n).ready)continue;
 const up=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10).padEnd(8,'0'),P=videos.part,k=Math.ceil(f.size/P);
 for(let i=0;i<k;i++){$('vm').textContent='يرفع '+name+' ('+(fs.findIndex(x=>x.name===name)+1)+' من '+fs.length+') '+Math.round(i/k*100)+'%';for(let t=0;;t++)try{await api(`videos?name=${n}&upload=${up}&i=${i}`,'PUT',f.slice(i*P,(i+1)*P));break}catch(x){if(t>=2)throw x}}

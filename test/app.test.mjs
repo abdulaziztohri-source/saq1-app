@@ -11,7 +11,7 @@ const SECRET = 'test-secret-test-secret-test-secret!';
 process.env.SITE_SECRET = SECRET;
 const root = mkdtempSync(join(tmpdir(), 'vault-'));
 mkdirSync(join(root, 'vault'));
-for (const [n, d] of [['coach.html', gzipSync('<body>COACH</body>')], ['tasks.html', gzipSync('<body>TASKS-SECRET</body>')], ['admin.txt', Buffer.from('coach-1234\n')], ['v/identity.mp4', Buffer.from('0123456789')]]) writeFileSync(join(root, 'vault', `${n.replaceAll('/', '__')}.enc`), seal(SECRET, n, d));
+for (const [n, d] of [['coach.html', gzipSync('<body>COACH</body>')], ['tasks.html', gzipSync('<body>TASKS-SECRET</body>')], ['admin.txt', Buffer.from('coach-1234\n')], ['v/ten-men.mp4', Buffer.from('0123456789')]]) writeFileSync(join(root, 'vault', `${n.replaceAll('/', '__')}.enc`), seal(SECRET, n, d));
 process.chdir(root);
 
 let S, admin;
@@ -28,7 +28,7 @@ before(async () => {
 after(() => S.stop());
 
 test('بدون كود: لا صفحات ولا فيديو ولا أكواد', async () => {
-  for (const p of ['/app/tasks', '/app/coach', '/app/plans', '/app/v/identity.mp4', '/app/anything']) {
+  for (const p of ['/app/tasks', '/app/coach', '/app/plans', '/app/v/ten-men.mp4', '/app/anything']) {
     for (const cookie of ['', 'saq1=abc.def', 'saq1_admin=e30.x']) {
       const r = await req(p, { headers: { cookie } });
       assert.ok([302, 401].includes(r.status), p);
@@ -90,10 +90,10 @@ test('إنشاء متزامن لا يضيع أي كود', async () => {
 
 test('الفيديو: نطاقات ورفع على أجزاء', async () => {
   const get = (n, range) => req(`/app/v/${n}.mp4`, { headers: { cookie: admin, ...(range && { range }) } });
-  let r = await get('identity', 'bytes=2-4');
+  let r = await get('ten-men', 'bytes=2-4');
   assert.equal(r.status, 206); assert.equal(r.headers.get('content-range'), 'bytes 2-4/10'); assert.equal(await r.text(), '234');
-  assert.equal((await get('identity', 'bytes=50-')).status, 416);
-  assert.equal(await (await get('identity')).text(), '0123456789');
+  assert.equal((await get('ten-men', 'bytes=50-')).status, 416);
+  assert.equal(await (await get('ten-men')).text(), '0123456789');
   assert.equal((await get('session-1')).status, 404);
   const P = 3 * 1024 * 1024, data = Buffer.alloc(P + 100, 7); data[P] = 9;
   const put = (i, d) => req(`/api/admin/videos?name=session-1&upload=upload-01&i=${i}`, { method: 'PUT', headers: { cookie: admin }, body: d });
@@ -104,6 +104,20 @@ test('الفيديو: نطاقات ورفع على أجزاء', async () => {
   r = await get('session-1', 'bytes=0-'); assert.equal(r.headers.get('content-range'), `bytes 0-${P - 1}/${data.length}`);
   r = await get('session-1', `bytes=${P}-`); assert.equal(Buffer.from(await r.arrayBuffer())[0], 9);
   assert.ok(Buffer.from(await (await get('session-1')).arrayBuffer()).equals(data));
+});
+
+test('هوية الفريق: لكل كود هويته', async () => {
+  assert.equal((await send('/app/api/identity', 'PUT', { v: 1 })).status, 401);
+  const a = await make({ hours: 5, code: 'TEAMAAA1' }); await make({ hours: 5, code: 'TEAMBBB1' });
+  const ca = jar(await send('/api/login', 'POST', { code: 'TEAMAAA1' })), cb = jar(await send('/api/login', 'POST', { code: 'TEAMBBB1' }));
+  const read = async (c) => (await (await req('/app/api/identity', { headers: { cookie: c } })).json()).data;
+  assert.equal(await read(ca), null);
+  assert.equal((await send('/app/api/identity', 'PUT', { v: 1, team: 'أ' }, ca)).status, 200);
+  assert.equal((await read(ca)).team, 'أ'); assert.equal(await read(cb), null); assert.equal(await read(admin), null);
+  assert.equal((await send('/app/api/identity', 'PUT', [1], ca)).status, 400);
+  assert.equal((await send('/app/api/identity', 'PUT', { t: 'x'.repeat(70000) }, ca)).status, 413);
+  await send('/api/admin/codes', 'DELETE', { id: a.id }, admin);
+  assert.equal((await req('/app/api/identity', { headers: { cookie: ca } })).status, 401);
 });
 
 test('الخزنة لا تُفتح بسر خاطئ', () => {

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { secret, noSecret, json, isAdmin, setCookie } from '../../lib/http.mjs';
 import { list, update, normalize, generate, validHours, status, expiry } from '../../lib/codes.mjs';
 import { NAMES, PART, savePart, finish, uploaded } from '../../lib/videos.mjs';
+import { dropIdentity } from '../../lib/identity.mjs';
 import { hasVault } from '../../lib/vault.mjs';
 
 const view = (c) => ({ ...c, status: status(c), expiresAt: expiry(c) });
@@ -47,6 +48,7 @@ export default async (req) => {
         const i = codes.findIndex((x) => x.id === b.id);
         return i < 0 ? undefined : (codes.splice(i, 1), true);
       });
+      if (ok) await dropIdentity(b.id);
       return ok ? json({ ok }) : json({ error: 'الكود غير موجود' }, 404);
     }
   }

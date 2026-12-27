@@ -3,8 +3,9 @@ import { expiry } from '../../lib/codes.mjs';
 import { hasVault, readVault } from '../../lib/vault.mjs';
 import { NAMES, PART, meta, readPart, uploaded, parseRange } from '../../lib/videos.mjs';
 import { bar } from '../../lib/bar.mjs';
+import { readIdentity, saveIdentity, MAX } from '../../lib/identity.mjs';
 
-const PAGES = ['coach', 'tasks', 'plans', 'season'];
+const PAGES = ['coach', 'tasks', 'plans', 'season', 'identity'];
 
 async function video(req, sec, name) {
   const m = await meta(name);
@@ -46,9 +47,22 @@ export default async (req) => {
   const admin = !sub && isAdmin(req, sec);
   // كل ما بعد هذا السطر لا يُقرأ إلا بكود صالح
   if (!sub && !admin) return PAGES.includes(path) || !path ? redirect('/?locked=1') : json({ error: 'يلزم كود صالح' }, 401);
+  if (path === 'api/identity') {
+    // هوية كل مشترك محفوظة برقم كوده، ولا يصل إليها غيره
+    const owner = sub ? sub.id : 'admin';
+    if (req.method === 'GET') return json({ data: await readIdentity(owner) });
+    if (req.method !== 'PUT' || !/^application\/json/.test(req.headers.get('content-type') ?? '')) return json({ error: 'طريقة غير مسموحة' }, 405);
+    const text = await req.text();
+    if (text.length > MAX) return json({ error: 'المحتوى أكبر من المسموح' }, 413);
+    let data = null;
+    try { data = JSON.parse(text); } catch { /* يُرفض تحت */ }
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return json({ error: 'طلب غير صالح' }, 400);
+    await saveIdentity(owner, data);
+    return json({ ok: true });
+  }
   if (req.method !== 'GET' && req.method !== 'HEAD') return json({ error: 'طريقة غير مسموحة' }, 405);
 
-  if (!path) return redirect('/app/coach');
+  if (!path) return redirect('/app/identity');
   if (PAGES.includes(path)) {
     const up = await uploaded();
     const missing = path === 'coach' ? NAMES.filter((n) => !up.has(n) && !hasVault(`v/${n}.mp4`)) : [];

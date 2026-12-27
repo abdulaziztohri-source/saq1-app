@@ -11,7 +11,7 @@ for (const n of NAMES) cpSync(`content/v/${n}.jpg`, `${p}/v/${n}.jpg`);
 const swap = (s, a, b) => { if (!s.includes(a)) throw new Error(`المعاينة: لم أجد ${a}`); return s.replaceAll(a, b); };
 
 // وسيط داخل كل صفحة: الروابط والطلبات تروح للإطار الخارجي بدل السيرفر
-const SHIM = `<style>:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}</style><script>{const w={};let k=0;
+const SHIM = `<style>:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}</style><script>{const w={};let k=0;document.documentElement.classList.add('pv');
 addEventListener('message',e=>{const d=e.data||{};if(e.source!==parent)return;if('theme' in d){if(d.theme)document.documentElement.dataset.theme=d.theme;else delete document.documentElement.dataset.theme}if(w[d.id]){w[d.id](d);delete w[d.id]}});
 window.goTo=u=>parent.postMessage({go:u},'*');parent.postMessage({hi:1},'*');
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="/"]');if(a){e.preventDefault();goTo(a.getAttribute('href'))}});
@@ -20,7 +20,7 @@ const head = (s) => s.replace('</head>', `${SHIM}</head>`);
 const local = (s) => swap(s, '"/assets/', '"assets/');
 
 let login = local(readFileSync('public/index.html', 'utf8'));
-login = swap(login, "location.href='/app/coach'", "goTo('/app/coach')");
+login = swap(login, "location.href='/app/identity'", "goTo('/app/identity')");
 login = swap(login, "history.replaceState(null,'','/')", '0');
 writeFileSync(`${p}/login.html`, head(login));
 
@@ -35,7 +35,7 @@ admin = swap(admin, '+location.origin', "+'رابط موقعك'");
 admin = admin.replace('</body>', `<style>#ask{border:0;border-radius:16px;padding:20px;background:var(--card);color:var(--ink);width:min(360px,90vw)}#ask::backdrop{background:#0008}#ask div{display:flex;gap:8px;margin-top:14px}#ask button{flex:1}#ask .no{background:var(--ln);border-radius:12px;font-weight:700}</style><dialog id="ask"><form method="dialog"><label id="aq" for="ai"></label><input id="ai" inputmode="decimal"><div><button class="go" value="1">تأكيد</button><button class="no" value="" formnovalidate>إلغاء</button></div></form></dialog><script>const ask=(q,v)=>new Promise(r=>{const d=document.getElementById('ask'),i=document.getElementById('ai');document.getElementById('aq').textContent=q;i.hidden=v==null;i.value=v??'';d.returnValue='';d.onclose=()=>r(d.returnValue?(v==null?true:i.value):null);d.querySelector('form').onsubmit=e=>{e.preventDefault();d.close(e.submitter?.value??'1')};d.showModal()});</script></body>`);
 writeFileSync(`${p}/admin.html`, head(admin));
 
-for (const page of ['coach', 'tasks', 'plans', 'season']) {
+for (const page of ['identity', 'coach', 'tasks', 'plans', 'season']) {
   const html = head(readFileSync(`content/${page}.html`, 'utf8').replace(/<meta name="claude:search"[^>]*>\n?/, ''));
   let b = bar(page, 987654321, []);
   b = swap(b, 'const left=987654321', "const left=Number(new URLSearchParams(location.search).get('left'))||null");
@@ -47,7 +47,7 @@ for (const page of ['coach', 'tasks', 'plans', 'season']) {
 
 writeFileSync(`${out}/index.html`, `<!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>معاينة موقع المدرب</title>
-<meta name="claude:search" content="نسخة تجربة من موقع مدرب كرة قدم قبل تحديثه. يفتحها المدرب كمشترك أو كمدرب، ويجرب الأكواد ويتصفح ملف المدرب ومهام اللاعبين والخطط والموسم. Preview and staging copy of a football coaching subscription site.">
+<meta name="claude:search" content="نسخة تجربة من موقع مدرب كرة قدم قبل تحديثه. يفتحها المدرب كمشترك أو كمدرب، ويجرب الأكواد ويبني هوية فريقه ويتصفح الخطط ومهام اللاعبين والموسم والفيديوهات. Preview and staging copy of a football coaching subscription site.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:B;font-weight:500;src:url(p/assets/b500.woff) format('woff')}
@@ -64,6 +64,7 @@ button[aria-pressed=true]{background:#1d3a31;color:#f5f1e8}
 button:focus-visible{outline:3px solid #fff;outline-offset:1px}
 #hint{margin:0;flex:1 1 260px;font-size:15px}
 #hint b{direction:ltr;unicode-bidi:isolate}
+body.full header{display:none}
 main{flex:1;min-height:0;display:flex;justify-content:center}
 iframe{border:0;width:100%;height:100%;background:var(--bg)}
 main.phone iframe{width:390px;max-width:100%;border-inline:1px solid #1d3a31}
@@ -72,7 +73,7 @@ main.phone iframe{width:390px;max-width:100%;border-inline:1px solid #1d3a31}
 <header><h1>نسخة المعاينة</h1>
 <div class="tabs" role="group" aria-label="طريقة العرض"><button id="user">كمشترك</button><button id="coach">كمدرب</button><button id="plans">الخطط الست</button></div>
 <button id="dl" hidden>حمّل الفيديوهات</button><p id="hint"></p><button id="size" aria-pressed="false">مقاس الجوال</button></header>
-<main id="m"><iframe id="f" title="صفحات الموقع"></iframe></main>
+<main id="m"><iframe id="f" title="صفحات الموقع" allow="fullscreen" allowfullscreen></iframe></main>
 <script>{
 const NAMES=${JSON.stringify(NAMES)},PART=${PART},H=36e5,KEY='saq1-preview';
 let saver=null;const $=i=>document.getElementById(i),now=()=>Date.now(),iso=t=>new Date(t).toISOString();
@@ -97,6 +98,7 @@ if(url==='/api/login'){const c=st.codes.find(x=>x.code===norm(b.code));if(c&&sta
 if(s==='expired')return err(403,'انتهت مدة هذا الكود. تواصل مع المدرب للتجديد.');if(s!=='active')return err(401,'الكود غير صحيح أو موقوف');st.user=c.id;return[200,{ok:true}]}
 if(url==='/api/admin/login'){st.admin=true;return[200,{ok:true}]}
 if(url==='/api/admin/logout'){st.admin=false;return[200,{ok:true}]}
+if(url==='/app/api/identity'){const o=st.role==='coach'?'admin':st.user;st.ids=st.ids||{};if(m==='GET')return[200,{data:st.ids[o]||null}];st.ids[o]=b;return[200,{ok:true}]}
 if(!st.admin)return err(401,'سجّل دخول المدرب أولًا');
 if(url==='/api/admin/videos')return[200,{part:PART,videos:NAMES.map(name=>({name,ready:true}))}];
 if(url!=='/api/admin/codes')return err(404,'غير موجود');
@@ -107,17 +109,17 @@ const c=st.codes.find(x=>x.id===b.id);if(!c)return err(404,'الكود غير م
 if(m==='DELETE'){st.codes=st.codes.filter(x=>x!==c);return[200,{ok:true}]}
 if('hours' in b){if(!okH(b.hours))return err(400,'اكتب عدد ساعات صحيح');c.hours=b.hours}if('disabled' in b)c.disabled=b.disabled===true;return[200,{code:view(c)}]};
 // التنقل بنفس شروط الموقع: بدون كود شغّال ترجع لصفحة الدخول
-const go=u=>{const[path,q]=u.split('?'),pg=path.replace('/app/','');let src='login.html'+(q?'?'+q:'');
+const go=v=>{const[u,h]=v.split('#'),[path,q]=u.split('?'),pg=path.replace('/app/','');let src='login.html'+(q?'?'+q:'');
 if(path==='/admin.html'){st.role='coach';src='admin.html'}
 else if(pg==='logout')st.user=null;
 else if(path.startsWith('/app/')){if(st.role==='coach'&&st.admin)src=pg+'.html';else{const c=st.codes.find(x=>x.id===st.user);src=c&&status(c)==='active'?pg+'.html?left='+(expiry(c)-now()):'login.html?locked=1'}}
-save();$('f').src='p/'+src;paint()};
+save();$('f').src='p/'+src+(h?'#'+h:'');paint()};
 const paint=()=>{$('dl').hidden=!saver||st.role!=='coach';for(const r of['user','coach'])$(r).setAttribute('aria-pressed',st.role===r);
 $('hint').innerHTML=st.role==='user'?'ادخل بالكود <b>NASHEEN2027</b>، أو بأي كود تنشئه كمدرب. تجربة فقط، وموقعك ما يتأثر.':st.admin?'أنشئ كودًا أو مدده أو أوقفه، ثم جرّبه من «كمشترك». تجربة فقط، وموقعك ما يتأثر.':'اكتب أي كلمة سر للدخول. هنا تجربة فقط.'};
 const theme=()=>$('f').contentWindow?.postMessage({theme:document.documentElement.dataset.theme||''},'*');
-addEventListener('message',e=>{if(e.source!==$('f').contentWindow)return;const d=e.data||{};if(d.hi)theme();if(d.go)go(d.go);if(d.id){const[s,b]=api(d.url,d.method,d.body);save();paint();$('f').contentWindow.postMessage({id:d.id,status:s,body:b},'*')}});
+addEventListener('message',e=>{if(e.source!==$('f').contentWindow)return;const d=e.data||{};if(d.hi)theme();if('full' in d)document.body.classList.toggle('full',!!d.full);if(d.go)go(d.go);if(d.id){const[s,b]=api(d.url,d.method,d.body);save();paint();$('f').contentWindow.postMessage({id:d.id,status:s,body:b},'*')}});
 const themeWatch=new MutationObserver(theme);themeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-$('user').onclick=()=>{st.role='user';const c=st.codes.find(x=>x.id===st.user);go(c&&status(c)==='active'?'/app/coach':'/')};
+$('user').onclick=()=>{st.role='user';const c=st.codes.find(x=>x.id===st.user);go(c&&status(c)==='active'?'/app/identity':'/')};
 // اختصار: يفتح الخطط مباشرة بدخول تجريبي
 $('plans').onclick=()=>{st.role='user';let c=st.codes.find(x=>x.id===st.user);if(!c||status(c)!=='active'){c=st.codes.find(x=>status(x)==='active');if(!c){c={id:gen(),code:gen(),name:'دخول سريع',hours:168,createdAt:iso(now()),activatedAt:iso(now()),disabled:false};st.codes.unshift(c)}st.user=c.id}go('/app/plans')};
 $('coach').onclick=()=>go('/admin.html');
