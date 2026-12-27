@@ -11,7 +11,7 @@ const SECRET = 'test-secret-test-secret-test-secret!';
 process.env.SITE_SECRET = SECRET;
 const root = mkdtempSync(join(tmpdir(), 'vault-'));
 mkdirSync(join(root, 'vault'));
-for (const [n, d] of [['coach.html', gzipSync('<body>COACH</body>')], ['tasks.html', gzipSync('<body>TASKS-SECRET</body>')], ['v/x-1.mp4', Buffer.from('0123456789')]]) writeFileSync(join(root, 'vault', `${n.replaceAll('/', '__')}.enc`), seal(SECRET, n, d));
+for (const [n, d] of [['coach.html', gzipSync('<body>COACH</body>')], ['tasks.html', gzipSync('<body>TASKS-SECRET</body>')], ['admin.txt', Buffer.from('coach-1234\n')], ['v/x-1.mp4', Buffer.from('0123456789')]]) writeFileSync(join(root, 'vault', `${n.replaceAll('/', '__')}.enc`), seal(SECRET, n, d));
 process.chdir(root);
 
 let S, admin;
@@ -38,6 +38,11 @@ test('بدون كود: لا صفحات ولا فيديو ولا أكواد', asy
   assert.equal((await req('/api/admin/codes')).status, 401);
   assert.equal((await send('/api/admin/login', 'POST', { password: 'no' })).status, 401);
   assert.equal((await send('/api/login', 'POST', { code: 'WRONG123' })).status, 401);
+});
+
+test('كلمة سر المدرب السهلة', async () => {
+  for (const password of ['coach-1234', ' Coach ١٢٣٤ ', SECRET]) assert.equal((await send('/api/admin/login', 'POST', { password })).status, 200);
+  for (const password of ['', 'coach-1235', null]) assert.equal((await send('/api/admin/login', 'POST', { password })).status, 401);
 });
 
 test('المدة تبدأ من أول دخول وتنتهي في وقتها', async () => {

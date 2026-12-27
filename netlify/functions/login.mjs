@@ -1,5 +1,6 @@
 import { secret, noSecret, json, adminCookie, userCookie } from '../../lib/http.mjs';
 import { same } from '../../lib/crypto.mjs';
+import { hasVault, readVault } from '../../lib/vault.mjs';
 import { normalize, update, status, expiry } from '../../lib/codes.mjs';
 
 export default async (req) => {
@@ -9,7 +10,10 @@ export default async (req) => {
   const body = await req.json().catch(() => null);
 
   if (new URL(req.url).pathname === '/api/admin/login') {
-    if (!same(String(body?.password ?? '').trim(), sec)) return json({ error: 'كلمة السر غير صحيحة' }, 401);
+    const given = String(body?.password ?? '').trim();
+    // كلمة سر المدرب محفوظة مشفّرة في vault، و SITE_SECRET يعمل كمفتاح احتياطي
+    const easy = hasVault('admin.txt') ? normalize(readVault(sec, 'admin.txt')) : '';
+    if (!same(given, sec) && !(easy && same(normalize(given), easy))) return json({ error: 'كلمة السر غير صحيحة' }, 401);
     return json({ ok: true }, 200, { 'set-cookie': adminCookie(sec) });
   }
 
