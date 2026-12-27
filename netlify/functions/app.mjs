@@ -4,7 +4,7 @@ import { hasVault, readVault } from '../../lib/vault.mjs';
 import { NAMES, PART, meta, readPart, uploaded, parseRange } from '../../lib/videos.mjs';
 import { bar } from '../../lib/bar.mjs';
 
-const PAGES = ['coach', 'tasks', 'season'];
+const PAGES = ['coach', 'tasks', 'plans', 'season'];
 
 async function video(req, sec, name) {
   const m = await meta(name);

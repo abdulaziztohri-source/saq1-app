@@ -11,7 +11,7 @@ const SECRET = 'test-secret-test-secret-test-secret!';
 process.env.SITE_SECRET = SECRET;
 const root = mkdtempSync(join(tmpdir(), 'vault-'));
 mkdirSync(join(root, 'vault'));
-for (const [n, d] of [['coach.html', gzipSync('<body>COACH</body>')], ['tasks.html', gzipSync('<body>TASKS-SECRET</body>')], ['admin.txt', Buffer.from('coach-1234\n')], ['v/x-1.mp4', Buffer.from('0123456789')]]) writeFileSync(join(root, 'vault', `${n.replaceAll('/', '__')}.enc`), seal(SECRET, n, d));
+for (const [n, d] of [['coach.html', gzipSync('<body>COACH</body>')], ['tasks.html', gzipSync('<body>TASKS-SECRET</body>')], ['admin.txt', Buffer.from('coach-1234\n')], ['v/identity.mp4', Buffer.from('0123456789')]]) writeFileSync(join(root, 'vault', `${n.replaceAll('/', '__')}.enc`), seal(SECRET, n, d));
 process.chdir(root);
 
 let S, admin;
@@ -28,7 +28,7 @@ before(async () => {
 after(() => S.stop());
 
 test('بدون كود: لا صفحات ولا فيديو ولا أكواد', async () => {
-  for (const p of ['/app/tasks', '/app/coach', '/app/v/x-1.mp4', '/app/anything']) {
+  for (const p of ['/app/tasks', '/app/coach', '/app/plans', '/app/v/identity.mp4', '/app/anything']) {
     for (const cookie of ['', 'saq1=abc.def', 'saq1_admin=e30.x']) {
       const r = await req(p, { headers: { cookie } });
       assert.ok([302, 401].includes(r.status), p);
@@ -90,10 +90,10 @@ test('إنشاء متزامن لا يضيع أي كود', async () => {
 
 test('الفيديو: نطاقات ورفع على أجزاء', async () => {
   const get = (n, range) => req(`/app/v/${n}.mp4`, { headers: { cookie: admin, ...(range && { range }) } });
-  let r = await get('x-1', 'bytes=2-4');
+  let r = await get('identity', 'bytes=2-4');
   assert.equal(r.status, 206); assert.equal(r.headers.get('content-range'), 'bytes 2-4/10'); assert.equal(await r.text(), '234');
-  assert.equal((await get('x-1', 'bytes=50-')).status, 416);
-  assert.equal(await (await get('x-1')).text(), '0123456789');
+  assert.equal((await get('identity', 'bytes=50-')).status, 416);
+  assert.equal(await (await get('identity')).text(), '0123456789');
   assert.equal((await get('session-1')).status, 404);
   const P = 3 * 1024 * 1024, data = Buffer.alloc(P + 100, 7); data[P] = 9;
   const put = (i, d) => req(`/api/admin/videos?name=session-1&upload=upload-01&i=${i}`, { method: 'PUT', headers: { cookie: admin }, body: d });
