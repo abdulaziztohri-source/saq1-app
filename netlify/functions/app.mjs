@@ -5,7 +5,7 @@ import { NAMES, PART, meta, readPart, uploaded, parseRange } from '../../lib/vid
 import { bar } from '../../lib/bar.mjs';
 import { readIdentity, saveIdentity, MAX, readNotes, saveNotes, MAX_NOTES } from '../../lib/identity.mjs';
 
-const PAGES = ['coach', 'tasks', 'plans', 'season', 'identity'];
+const PAGES = ['coach', 'tasks', 'plans', 'drills', 'identity'];
 
 async function video(req, sec, name) {
   const m = await meta(name);

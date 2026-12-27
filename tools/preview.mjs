@@ -41,7 +41,7 @@ admin = swap(admin, '+location.origin', "+'رابط موقعك'");
 admin = admin.replace('</body>', `<style>#ask{border:0;border-radius:16px;padding:20px;background:var(--card);color:var(--ink);width:min(360px,90vw)}#ask::backdrop{background:#0008}#ask div{display:flex;gap:8px;margin-top:14px}#ask button{flex:1}#ask .no{background:var(--ln);border-radius:12px;font-weight:700}</style><dialog id="ask"><form method="dialog"><label id="aq" for="ai"></label><input id="ai" inputmode="decimal"><div><button class="go" value="1">تأكيد</button><button class="no" value="" formnovalidate>إلغاء</button></div></form></dialog><script>const ask=(q,v)=>new Promise(r=>{const d=document.getElementById('ask'),i=document.getElementById('ai');document.getElementById('aq').textContent=q;i.hidden=v==null;i.value=v??'';d.returnValue='';d.onclose=()=>r(d.returnValue?(v==null?true:i.value):null);d.querySelector('form').onsubmit=e=>{e.preventDefault();d.close(e.submitter?.value??'1')};d.showModal()});</script></body>`);
 writeFileSync(`${p}/admin.html`, head(admin));
 
-for (const page of ['identity', 'coach', 'tasks', 'plans', 'season']) {
+for (const page of ['identity', 'coach', 'tasks', 'plans', 'drills']) {
   const html = head(readFileSync(`content/${page}.html`, 'utf8').replace(/<meta name="claude:search"[^>]*>\n?/, ''));
   let b = local(bar(page, 987654321, []));
   b = swap(b, '<p id="sqt">', `${PV}<p id="sqt">`);
@@ -54,7 +54,7 @@ for (const page of ['identity', 'coach', 'tasks', 'plans', 'season']) {
 
 writeFileSync(`${out}/index.html`, `<!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>معاينة موقع المدرب | ⁦Space Foot ++⁩</title>
-<meta name="claude:search" content="نسخة تجربة من موقع مدرب كرة قدم قبل تحديثه. يفتحها المدرب كمشترك أو كمدرب، ويجرب الأكواد ويبني هوية فريقه ويتصفح الخطط ومهام اللاعبين والموسم والفيديوهات. Preview and staging copy of a football coaching subscription site.">
+<meta name="claude:search" content="نسخة تجربة من موقع مدرب كرة قدم قبل تحديثه. يفتحها المدرب كمشترك أو كمدرب، ويجرب الأكواد ويبني هوية فريقه ويتصفح الخطط ومهام اللاعبين والتدريبات والفيديوهات. Preview and staging copy of a football coaching subscription site.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:B;font-weight:500;src:url(p/assets/b500.woff) format('woff')}
