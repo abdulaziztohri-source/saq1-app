@@ -13,6 +13,7 @@
 #sn a{display:flex;align-items:center;min-height:46px;padding:4px 20px;color:#DBEDE2;text-decoration:none;border-top:1px solid #2A7A54}
 #sn details details a{padding-inline-start:34px;background:#104A2F}
 #sn>a,#sqt{border:0;border-radius:12px;background:#155C3B;margin-bottom:6px;padding-inline:14px;font-weight:800}#sqt{color:#8ED3B2;background:none;padding-block:8px;margin:0}
+#sn .gh{display:block;padding:12px 16px 7px;color:#FFC39B;font-size:15.5px;border-top:1px solid #2A7A54}#osr p{margin:0;padding:10px 16px 14px;font-weight:500;font-size:15px;color:#CFE5D8;border-top:1px solid #2A7A54}#osr bdi{color:#8ED3B2;font-size:14px}
 #sn a:hover,#sn summary:hover{background:#1E7049}#sn a[aria-current]{background:#F26B1D;color:#0B2A1C}
 #sn :focus-visible,#sqm:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 #sb{position:fixed;inset:0;background:#0009;z-index:50;display:none}.mo #sb{display:block}

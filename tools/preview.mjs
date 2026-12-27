@@ -94,6 +94,7 @@ if(s==='expired')return err(403,'انتهت مدة هذا الكود. تواصل
 if(url==='/api/admin/login'){st.admin=true;return[200,{ok:true}]}
 if(url==='/api/admin/logout'){st.admin=false;return[200,{ok:true}]}
 if(url==='/app/api/identity'){const o=st.role==='coach'?'admin':st.user;st.ids=st.ids||{};if(m==='GET')return[200,{data:st.ids[o]||null}];st.ids[o]=b;return[200,{ok:true}]}
+if(url==='/app/api/notes'){const o=st.role==='coach'?'admin':st.user;st.nts=st.nts||{};if(m==='GET')return[200,{data:st.nts[o]||null}];st.nts[o]=b;return[200,{ok:true}]}
 if(!st.admin)return err(401,'سجّل دخول المدرب أولًا');
 if(url==='/api/admin/videos')return[200,{part:PART,videos:NAMES.map(name=>({name,ready:true}))}];
 if(url!=='/api/admin/codes')return err(404,'غير موجود');

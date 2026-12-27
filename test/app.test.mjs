@@ -122,6 +122,19 @@ test('هوية الفريق: لكل كود هويته', async () => {
   assert.equal((await req('/app/api/identity', { headers: { cookie: ca } })).status, 401);
 });
 
+test('تعديلات المدرب على الخطط: لكل كود تعديلاته', async () => {
+  assert.equal((await send('/app/api/notes', 'PUT', { v: 1, f: {} })).status, 401);
+  const a = await make({ hours: 5, code: 'NOTEAAA1' }); await make({ hours: 5, code: 'NOTEBBB1' });
+  const ca = jar(await send('/api/login', 'POST', { code: 'NOTEAAA1' })), cb = jar(await send('/api/login', 'POST', { code: 'NOTEBBB1' }));
+  const read = async (p, c) => (await (await req(`/app/api/${p}`, { headers: { cookie: c } })).json()).data;
+  assert.equal(await read('notes', ca), null);
+  assert.equal((await send('/app/api/notes', 'PUT', { v: 1, f: { '4-3-3': { t: { build: { my: 'أ' } } } } }, ca)).status, 200);
+  assert.equal((await read('notes', ca)).f['4-3-3'].t.build.my, 'أ'); assert.equal(await read('notes', cb), null); assert.equal(await read('identity', ca), null);
+  assert.equal((await send('/app/api/notes', 'PUT', { t: 'x'.repeat(400001) }, ca)).status, 413);
+  await send('/api/admin/codes', 'DELETE', { id: a.id }, admin);
+  assert.equal((await req('/app/api/notes', { headers: { cookie: ca } })).status, 401);
+});
+
 test('الخزنة لا تُفتح بسر خاطئ', () => {
   assert.throws(() => open('x'.repeat(40), 'a', seal(SECRET, 'a', Buffer.from('hi'))));
   assert.ok(existsSync('vault'));
