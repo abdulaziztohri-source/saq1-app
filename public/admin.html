@@ -9,6 +9,7 @@ main{padding-block:20px 50px}h2{font-size:24px;font-weight:800;margin-block:28px
 @media(max-width:700px){#new,.c{grid-template-columns:1fr}.a{justify-content:flex-start}}</style></head><body>
 <button id="sqm" hidden aria-expanded="false" aria-controls="sn" aria-label="افتح القائمة"><i></i><i></i><i></i></button>
 <nav id="sn" hidden aria-label="قائمة المدرب"><div class="hd0"><img src="/assets/logo.svg" alt="Space Foot ++"></div><details open><summary>لوحة الأكواد</summary><a href="#new">كود جديد</a><a href="#codes">الأكواد</a><a href="#vd">الفيديوهات</a></details><a href="/app/identity">افتح الموقع</a><a href="#" id="out">خروج</a></nav><div id="sb"></div>
+<header id="tp"><img src="/assets/logo-v.svg" alt="Space Foot ++"></header>
 <main class="in"><h1>لوحة الأكواد</h1>
 <form id="in" class="box" hidden><h2>دخول المدرب</h2><label>كلمة السر<input type="password" name="password" autocomplete="current-password" required></label><button class="go">ادخل</button><p class="msg" role="alert"></p></form>
 <div id="panel" hidden>
@@ -52,7 +53,8 @@ const h=await view(lo,lo+30),s=lo+30+h.getUint16(26,true)+h.getUint16(28,true);l
 if(how===8)b=await new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();else if(how)throw err();out.push({name,data:b,zip:true})}return out}
 $('files').onchange=async e=>{const fs=[],bad=[];e.target.disabled=true;try{for(const f of e.target.files)/\.zip$/i.test(f.name)?fs.push(...await unzip(f)):fs.push({name:f.name,data:f});const list=await videos(),names=list.map(v=>v.name);
 for(const {name,data:f,zip} of fs){const n=name.replace(/\.mp4$/i,'').toLowerCase();if(n==='identity')continue;if(!names.includes(n)){bad.push(name);continue}
-if(zip&&list.find(v=>v.name===n).ready)continue;
+/* نتخطى المرفوع بنفس الحجم فقط، والنسخة الجديدة تحل محل القديمة */
+if(zip&&list.find(v=>v.name===n).size===f.size)continue;
 const up=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10).padEnd(8,'0'),P=videos.part,k=Math.ceil(f.size/P);
 for(let i=0;i<k;i++){$('vm').textContent='يرفع '+name+' ('+(fs.findIndex(x=>x.name===name)+1)+' من '+fs.length+') '+Math.round(i/k*100)+'%';for(let t=0;;t++)try{await api(`videos?name=${n}&upload=${up}&i=${i}`,'PUT',f.slice(i*P,(i+1)*P));break}catch(x){if(t>=2)throw x}}
 await api(`videos?name=${n}&upload=${up}&size=${f.size}`,'POST');await videos()}

@@ -104,6 +104,8 @@ test('الفيديو: نطاقات ورفع على أجزاء', async () => {
   r = await get('session-1', 'bytes=0-'); assert.equal(r.headers.get('content-range'), `bytes 0-${P - 1}/${data.length}`);
   r = await get('session-1', `bytes=${P}-`); assert.equal(Buffer.from(await r.arrayBuffer())[0], 9);
   assert.ok(Buffer.from(await (await get('session-1')).arrayBuffer()).equals(data));
+  const v = (await (await req('/api/admin/videos', { headers: { cookie: admin } })).json()).videos;
+  assert.equal(v.find((x) => x.name === 'session-1').size, data.length); assert.equal(v.find((x) => x.name === 'session-2').ready, false);
 });
 
 test('هوية الفريق: لكل كود هويته', async () => {

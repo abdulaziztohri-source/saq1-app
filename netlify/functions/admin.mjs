@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { secret, noSecret, json, isAdmin, setCookie } from '../../lib/http.mjs';
 import { list, update, normalize, generate, validHours, status, expiry } from '../../lib/codes.mjs';
-import { NAMES, PART, savePart, finish, uploaded } from '../../lib/videos.mjs';
+import { meta, NAMES, PART, savePart, finish, uploaded } from '../../lib/videos.mjs';
 import { dropIdentity } from '../../lib/identity.mjs';
 import { hasVault } from '../../lib/vault.mjs';
 
@@ -56,7 +56,7 @@ export default async (req) => {
   if (what === 'videos') {
     if (m === 'GET') {
       const up = await uploaded();
-      return json({ part: PART, videos: NAMES.map((name) => ({ name, ready: up.has(name) || hasVault(`v/${name}.mp4`) })) });
+      return json({ part: PART, videos: await Promise.all(NAMES.map(async (name) => ({ name, ready: up.has(name) || hasVault(`v/${name}.mp4`), size: up.has(name) ? (await meta(name))?.size : undefined }))) });
     }
     const q = url.searchParams;
     const name = q.get('name');

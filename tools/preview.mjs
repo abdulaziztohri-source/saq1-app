@@ -25,7 +25,7 @@ let login = local(readFileSync('public/index.html', 'utf8'));
 login = swap(login, "location.href='/app/identity'", "goTo('/app/identity')");
 login = swap(login, "history.replaceState(null,'','/')", '0');
 login = swap(login, '</form>', '<p><b>للتجربة:</b> اكتب <bdi dir="ltr">NASHEEN2027</bdi>، أو أي كود تنشئه كمدرب.</p></form>');
-login = swap(login, '</body>', `<link rel="stylesheet" href="assets/menu.css"><style>body{padding-top:0}.top{padding-top:66px!important}</style><button id="sqm" aria-expanded="false" aria-controls="sn" aria-label="افتح القائمة"><i></i><i></i><i></i></button><nav id="sn" aria-label="قائمة المعاينة"><div class="hd0"><img src="assets/logo.svg" alt="Space Foot ++"></div>${PV.replace('<details', '<details open')}</nav><div id="sb"></div><script src="assets/menu.js"></script></body>`);
+login = swap(login, '</body>', `<link rel="stylesheet" href="assets/menu.css"><button id="sqm" aria-expanded="false" aria-controls="sn" aria-label="افتح القائمة"><i></i><i></i><i></i></button><nav id="sn" aria-label="قائمة المعاينة"><div class="hd0"><img src="assets/logo.svg" alt="Space Foot ++"></div>${PV.replace('<details', '<details open')}</nav><div id="sb"></div><script src="assets/menu.js"></script></body>`);
 writeFileSync(`${p}/login.html`, head(login));
 
 let admin = local(readFileSync('public/admin.html', 'utf8'));
