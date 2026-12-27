@@ -11,7 +11,7 @@ for (const n of NAMES) cpSync(`content/v/${n}.jpg`, `${p}/v/${n}.jpg`);
 const swap = (s, a, b) => { if (!s.includes(a)) throw new Error(`المعاينة: لم أجد ${a}`); return s.replaceAll(a, b); };
 
 // وسيط داخل كل صفحة: الروابط والطلبات تروح للإطار الخارجي بدل السيرفر
-const SHIM = `<style>:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}</style><script>{const w={};let k=0;document.documentElement.classList.add('pv');
+const SHIM = `<style>:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}</style><script>{const w={};let k=0;document.documentElement.classList.add('in-preview');
 addEventListener('message',e=>{const d=e.data||{};if(e.source!==parent)return;if('theme' in d){if(d.theme)document.documentElement.dataset.theme=d.theme;else delete document.documentElement.dataset.theme}if(w[d.id]){w[d.id](d);delete w[d.id]}});
 window.goTo=u=>parent.postMessage({go:u},'*');parent.postMessage({hi:1},'*');
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="/"]');if(a){e.preventDefault();goTo(a.getAttribute('href'))}});
