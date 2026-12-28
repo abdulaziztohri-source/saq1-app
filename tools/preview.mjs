@@ -43,7 +43,7 @@ admin = swap(admin, '+location.origin', "+'رابط موقعك'");
 admin = admin.replace('</body>', `<style>#ask{border:0;border-radius:16px;padding:20px;background:var(--card);color:var(--ink);width:min(360px,90vw)}#ask::backdrop{background:#0008}#ask div{display:flex;gap:8px;margin-top:14px}#ask button{flex:1}#ask .no{background:var(--ln);border-radius:12px;font-weight:700}</style><dialog id="ask"><form method="dialog"><label id="aq" for="ai"></label><input id="ai" inputmode="decimal"><div><button class="go" value="1">تأكيد</button><button class="no" value="" formnovalidate>إلغاء</button></div></form></dialog><script>const ask=(q,v)=>new Promise(r=>{const d=document.getElementById('ask'),i=document.getElementById('ai');document.getElementById('aq').textContent=q;i.hidden=v==null;i.value=v??'';d.returnValue='';d.onclose=()=>r(d.returnValue?(v==null?true:i.value):null);d.querySelector('form').onsubmit=e=>{e.preventDefault();d.close(e.submitter?.value??'1')};d.showModal()});</script></body>`);
 writeFileSync(`${p}/admin.html`, head(admin));
 
-for (const page of ['home', 'identity', 'coach', 'tasks', 'plans', 'drills']) {
+for (const page of ['home', 'identity', 'coach', 'tasks', 'plans', 'drills', 'session']) {
   const html = head(readFileSync(`content/${page}.html`, 'utf8').replace(/<meta name="claude:search"[^>]*>\n?/, ''));
   let b = local(compose(html, page, 987654321, [], 'NM0'));
   b = b.replaceAll('أهلًا كوتش <bdi>NM0</bdi>', '<span class="nm0">أهلًا يا كوتش</span>');
@@ -97,6 +97,7 @@ if(url==='/api/admin/login'){st.admin=true;return[200,{ok:true}]}
 if(url==='/api/admin/logout'){st.admin=false;return[200,{ok:true}]}
 if(url==='/app/api/identity'){const o=st.role==='coach'?'admin':st.user;st.ids=st.ids||{};if(m==='GET')return[200,{data:st.ids[o]||null}];st.ids[o]=b;return[200,{ok:true}]}
 if(url==='/app/api/notes'){const o=st.role==='coach'?'admin':st.user;st.nts=st.nts||{};if(m==='GET')return[200,{data:st.nts[o]||null}];st.nts[o]=b;return[200,{ok:true}]}
+if(url==='/app/api/sessions'){const o=st.role==='coach'?'admin':st.user;st.ses=st.ses||{};if(m==='GET')return[200,{data:st.ses[o]||null}];st.ses[o]=b;return[200,{ok:true}]}
 if(!st.admin)return err(401,'سجّل دخول المدرب أولًا');
 if(url==='/api/admin/videos')return[200,{part:PART,videos:NAMES.map(name=>({name,ready:true}))}];
 if(url!=='/api/admin/codes')return err(404,'غير موجود');

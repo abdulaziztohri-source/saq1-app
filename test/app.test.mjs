@@ -28,7 +28,7 @@ before(async () => {
 after(() => S.stop());
 
 test('بدون كود: لا صفحات ولا فيديو ولا أكواد', async () => {
-  for (const p of ['/app/home', '/app/tasks', '/app/coach', '/app/plans', '/app/v/ten-men.mp4', '/app/anything']) {
+  for (const p of ['/app/home', '/app/session', '/app/tasks', '/app/coach', '/app/plans', '/app/v/ten-men.mp4', '/app/anything']) {
     for (const cookie of ['', 'saq1=abc.def', 'saq1_admin=e30.x']) {
       const r = await req(p, { headers: { cookie } });
       assert.ok([302, 401].includes(r.status), p);
@@ -133,6 +133,18 @@ test('تعديلات المدرب على الخطط: لكل كود تعديلا�
   assert.equal((await send('/app/api/notes', 'PUT', { t: 'x'.repeat(400001) }, ca)).status, 413);
   await send('/api/admin/codes', 'DELETE', { id: a.id }, admin);
   assert.equal((await req('/app/api/notes', { headers: { cookie: ca } })).status, 401);
+});
+
+test('الحصص التدريبية: لكل كود حصصه، وتنحذف مع الكود', async () => {
+  assert.equal((await send('/app/api/sessions', 'PUT', { v: 1, s: [] })).status, 401);
+  const a = await make({ hours: 5, code: 'SESSAAA1' }); await make({ hours: 5, code: 'SESSBBB1' });
+  const ca = jar(await send('/api/login', 'POST', { code: 'SESSAAA1' })), cb = jar(await send('/api/login', 'POST', { code: 'SESSBBB1' }));
+  const read = async (p, c) => (await (await req(`/app/api/${p}`, { headers: { cookie: c } })).json()).data;
+  assert.equal((await send('/app/api/sessions', 'PUT', { v: 1, s: [{ id: 'x' }] }, ca)).status, 200);
+  assert.equal((await read('sessions', ca)).s[0].id, 'x'); assert.equal(await read('sessions', cb), null); assert.equal(await read('notes', ca), null);
+  assert.equal((await send('/app/api/sessions', 'PUT', { t: 'x'.repeat(400001) }, ca)).status, 413);
+  await send('/api/admin/codes', 'DELETE', { id: a.id }, admin);
+  assert.equal((await req('/app/api/sessions', { headers: { cookie: ca } })).status, 401);
 });
 
 test('الترحيب باسم المشترك، والاسم لا يدخل كود في الصفحة', async () => {

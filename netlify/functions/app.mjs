@@ -3,9 +3,14 @@ import { expiry } from '../../lib/codes.mjs';
 import { hasVault, readVault } from '../../lib/vault.mjs';
 import { NAMES, PART, meta, readPart, uploaded, parseRange } from '../../lib/videos.mjs';
 import { compose } from '../../lib/bar.mjs';
-import { readIdentity, saveIdentity, MAX, readNotes, saveNotes, MAX_NOTES } from '../../lib/identity.mjs';
+import { readIdentity, saveIdentity, MAX, readNotes, saveNotes, MAX_NOTES, readSessions, saveSessions, MAX_SESSIONS } from '../../lib/identity.mjs';
 
-const PAGES = ['home', 'coach', 'tasks', 'plans', 'drills', 'identity'];
+const PAGES = ['home', 'coach', 'tasks', 'plans', 'drills', 'session', 'identity'];
+const SAVED = {
+  'api/identity': [readIdentity, saveIdentity, MAX],
+  'api/notes': [readNotes, saveNotes, MAX_NOTES],
+  'api/sessions': [readSessions, saveSessions, MAX_SESSIONS],
+};
 
 async function video(req, sec, name) {
   const m = await meta(name);
@@ -47,9 +52,9 @@ export default async (req) => {
   const admin = !sub && isAdmin(req, sec);
   // كل ما بعد هذا السطر لا يُقرأ إلا بكود صالح
   if (!sub && !admin) return PAGES.includes(path) || !path ? redirect('/?locked=1') : json({ error: 'يلزم كود صالح' }, 401);
-  if (path === 'api/identity' || path === 'api/notes') {
-    // هوية كل مشترك وتعديلاته على الخطط محفوظة برقم كوده، ولا يصل إليها غيره
-    const [read, write, max] = path === 'api/notes' ? [readNotes, saveNotes, MAX_NOTES] : [readIdentity, saveIdentity, MAX];
+  if (Object.hasOwn(SAVED, path)) {
+    // هوية كل مشترك وتعديلاته وحصصه محفوظة برقم كوده، ولا يصل إليها غيره
+    const [read, write, max] = SAVED[path];
     const owner = sub ? sub.id : 'admin';
     if (req.method === 'GET') return json({ data: await read(owner) });
     if (req.method !== 'PUT' || !/^application\/json/.test(req.headers.get('content-type') ?? '')) return json({ error: 'طريقة غير مسموحة' }, 405);
