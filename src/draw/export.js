@@ -25,9 +25,9 @@ function paint(c, e, skip) {
   }
   c.restore();
 }
-const canvas = () => Object.assign(document.createElement('canvas'), { width: W, height: H });
-const logo = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
-const fonts = () => Promise.all([800, 500].map((w) => document.fonts.load(`${w} 30px B`, 'أ1'))).catch(() => {});
+export const canvas = () => Object.assign(document.createElement('canvas'), { width: W, height: H });
+export const logo = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+export const fonts = () => Promise.all([800, 500].map((w) => document.fonts.load(`${w} 30px B`, 'أ1'))).catch(() => {});
 /** يقسم النص على سطرين ويصغّره حتى يدخل */
 function lines(c, t, w, max, z, wt = 800) {
   for (; ; z -= 2) { c.font = `${wt} ${z}px ${F}`; const o = ['']; for (const q of t.split(' ')) { const s = (o[o.length - 1] + ' ' + q).trim(); if (o[o.length - 1] && c.measureText(s).width > w) o.push(q); else o[o.length - 1] = s; } if ((o.length <= max && o.every((l) => c.measureText(l).width <= w)) || z <= 18) return [o.slice(0, max), z]; }
@@ -61,16 +61,13 @@ async function config() {
   }
   return null;
 }
-export async function video(S, src, on = () => {}, stop = () => false) {
-  await fonts(); const img = await logo(src), G = geo(S), d = document.createElement('div'), M = movie(d, S), k = canvas(), c = k.getContext('2d', { alpha: false });
-  // أرضية الملعب ثابتة، نرسمها مرة واحدة
-  const bg = canvas(), b = bg.getContext('2d'), [s, x, y] = frame(b, G, S.title, img), fld = M.svg.firstElementChild; b.save(); b.translate(x, y); b.scale(s, s); paint(b, fld); b.restore();
-  const draw = (t) => { const f = M.set(t); c.drawImage(bg, 0, 0); c.save(); c.translate(x, y); c.scale(s, s); paint(c, M.svg, fld); c.restore(); if (f) caption(c, f.ic, f.tx); };
+/** يحوّل أي رسم متحرك إلى فيديو: draw(t) يرسم اللحظة t على k */
+export async function encode(k, draw, dur, on = () => {}, stop = () => false, rate = 1) {
   const cfg = await config();
-  if (!cfg) return record(k, draw, M.dur, on, stop);
-  const N = Math.ceil(M.dur * FPS), { o, mux } = cfg, small = o.width !== W ? Object.assign(document.createElement('canvas'), { width: o.width, height: o.height }) : null, sc = small?.getContext('2d');
+  if (!cfg) return record(k, draw, dur, on, stop);
+  const N = Math.ceil(dur * FPS), { o, mux } = cfg, small = o.width !== W ? Object.assign(document.createElement('canvas'), { width: o.width, height: o.height }) : null, sc = small?.getContext('2d');
   const m = new Muxer({ target: new ArrayBufferTarget(), video: { codec: mux, width: o.width, height: o.height, frameRate: FPS }, fastStart: 'in-memory' }); let err = null;
-  const enc = new VideoEncoder({ output: (q, meta) => m.addVideoChunk(q, meta), error: (e) => { err = e; } }); enc.configure(o);
+  const enc = new VideoEncoder({ output: (q, meta) => m.addVideoChunk(q, meta), error: (e) => { err = e; } }); enc.configure({ ...o, bitrate: o.bitrate * rate });
   for (let i = 0; i < N && !err; i++) {
     if (stop()) { enc.close(); return null; }
     draw(i / FPS); if (sc) sc.drawImage(k, 0, 0, o.width, o.height);
@@ -81,6 +78,20 @@ export async function video(S, src, on = () => {}, stop = () => false) {
   if (!err) await enc.flush().catch((e) => { err = e; });
   if (err) throw err; m.finalize(); on(1); return new Blob([m.target.buffer], { type: 'video/mp4' });
 }
+export async function video(S, src, on = () => {}, stop = () => false) {
+  await fonts(); const img = await logo(src), G = geo(S), d = document.createElement('div'), M = movie(d, S), k = canvas(), c = k.getContext('2d', { alpha: false });
+  // أرضية الملعب ثابتة، نرسمها مرة واحدة
+  const bg = canvas(), b = bg.getContext('2d'), [s, x, y] = frame(b, G, S.title, img), fld = M.svg.firstElementChild; b.save(); b.translate(x, y); b.scale(s, s); paint(b, fld); b.restore();
+  const draw = (t) => { const f = M.set(t); c.drawImage(bg, 0, 0); c.save(); c.translate(x, y); c.scale(s, s); paint(c, M.svg, fld); c.restore(); if (f) caption(c, f.ic, f.tx); };
+  return encode(k, draw, M.dur, on, stop);
+}
+/** الحفظ في الجهاز: مشاركة في الجوال، وتنزيل في الكمبيوتر، وفي المعاينة عن طريق الصفحة الخارجية */
+export const out = async (blob, name) => {
+  if (window.saveFile) return window.saveFile(blob, name);
+  const f = new File([blob], name, { type: blob.type });
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return true; } catch (e) { if (e.name === 'AbortError') return false; } }
+  const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4); return true;
+};
 /** للمتصفحات القديمة: تسجيل بسرعة العرض */
 async function record(k, draw, dur, on, stop) {
   const type = ['video/mp4', 'video/webm'].find((t) => window.MediaRecorder?.isTypeSupported(t)); if (!type) throw new Error('unsupported');

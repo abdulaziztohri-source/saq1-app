@@ -3,6 +3,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { build } from 'esbuild';
 import { EX } from '../src/draw/examples.mjs';
 
+/** فيديو الصفحة: من src/film */
+export const filmJs = (page) => bundle({ entryPoints: [new URL(`../src/film/${page}.js`, import.meta.url).pathname], globalName: 'FILM', loader: { '.svg': 'text' } });
 export const bundle = async (o) => (await build({ bundle: true, format: 'iife', minify: true, write: false, target: 'es2022', charset: 'utf8', legalComments: 'none', ...o })).outputFiles[0].text.replaceAll('</script', '<\\/script');
 if (process.argv[1] === import.meta.filename) {
   const js = await bundle({ entryPoints: ['src/draw/app.js'] }), logo = 'data:image/svg+xml;base64,' + Buffer.from(readFileSync('public/assets/logo.svg', 'utf8').replace('<svg ', '<svg width="610" height="102" ')).toString('base64');

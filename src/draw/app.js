@@ -1,6 +1,6 @@
 /** «ارسم شرحك»: المدرب يكتب شرحه، والموقع يرسمه، ثم يراجعه خطوة بخطوة قبل الحفظ. */
 import { norm, compile, check, read, still, movie, geo, clauses, team, who, place, KIND, PHASE, ACT, ITEM, SIDE } from '../../lib/board.mjs';
-import { image, video } from './export.js';
+import { image, video, out } from './export.js';
 
 const X = JSON.parse(document.getElementById('dat').textContent), SH = X.shapes, FORMS = Object.keys(SH.S), $ = (i) => document.getElementById(i);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), ic = (k) => `<svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-${k}"/></svg>`;
@@ -137,13 +137,6 @@ const view = (d) => {
 ${S.goal ? `<h3>الهدف</h3><p>${iso(S.goal)}</p>` : ''}${S.org ? `<h3>التنظيم</h3><p>${iso(S.org)}</p>` : ''}<h3>الخطوات</h3><ol>${S.steps.map((s, i) => `<li>${iso(s.text || R[i].join('، '))}</li>`).join('')}</ol>${S.points.length ? `<h3>نقاط التدريب</h3><ul>${S.points.map((p) => `<li>${iso(p)}</li>`).join('')}</ul>` : ''}<h3>الصورة</h3><div class="pic">${still(S)}</div>${d.text ? `<h3>شرحك كما كتبته</h3><p style="white-space:pre-line">${iso(d.text)}</p>` : ''}<label class="fd"><span>اسم الرسم</span><input id="nm" maxlength="70" value="${esc(S.title)}"></label>`;
 };
 const file = (d, x) => `${d.spec.title.replace(/[\\/:*?"<>|]/g, ' ').trim() || 'رسم'}.${x}`;
-/** الحفظ في الجهاز: مشاركة في الجوال، وتنزيل في الكمبيوتر، وفي المعاينة عن طريق الصفحة الخارجية */
-const out = async (blob, name) => {
-  if (window.saveFile) return window.saveFile(blob, name);
-  const f = new File([blob], name, { type: blob.type });
-  if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return true; } catch (e) { if (e.name === 'AbortError') return false; } }
-  const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4); return true;
-};
 let ready = null;
 const mkVideo = async (d, b) => {
   const g = ++G0, w = $('dw'); b.disabled = true; play(false); w.innerHTML = '<div class="box"><p id="pc">نجهّز الفيديو: 0%</p><p class="hint">ابقَ في هذه الصفحة حتى يكتمل.</p></div>';
