@@ -4,14 +4,16 @@ import { existsSync, mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import http from 'node:http';
 import { seal, open } from '../lib/crypto.mjs';
+import { CASES } from './draw.cases.mjs';
 
 // خزنة وهمية بسر وهمي، فالاختبار ما يحتاج السر الحقيقي
 const SECRET = 'test-secret-test-secret-test-secret!';
 process.env.SITE_SECRET = SECRET;
 const root = mkdtempSync(join(tmpdir(), 'vault-'));
 mkdirSync(join(root, 'vault'));
-for (const [n, d] of [['home.html', gzipSync('<head></head><body><i><!--hi--></i></body>')], ['coach.html', gzipSync('<body>COACH</body>')], ['tasks.html', gzipSync('<body>TASKS-SECRET</body>')], ['admin.txt', Buffer.from('coach-1234\n')], ['v/ten-men.mp4', Buffer.from('0123456789')]]) writeFileSync(join(root, 'vault', `${n.replaceAll('/', '__')}.enc`), seal(SECRET, n, d));
+for (const [n, d] of [['home.html', gzipSync('<head></head><body><i><!--hi--></i></body>')], ['coach.html', gzipSync('<body>COACH</body>')], ['tasks.html', gzipSync('<body>TASKS-SECRET</body>')], ['shapes.json', Buffer.from('{"S":{},"U":{}}')], ['admin.txt', Buffer.from('coach-1234\n')], ['v/ten-men.mp4', Buffer.from('0123456789')]]) writeFileSync(join(root, 'vault', `${n.replaceAll('/', '__')}.enc`), seal(SECRET, n, d));
 process.chdir(root);
 
 let S, admin;
@@ -145,6 +147,41 @@ test('الحصص التدريبية: لكل كود حصصه، وتنحذف مع 
   assert.equal((await send('/app/api/sessions', 'PUT', { t: 'x'.repeat(400001) }, ca)).status, 413);
   await send('/api/admin/codes', 'DELETE', { id: a.id }, admin);
   assert.equal((await req('/app/api/sessions', { headers: { cookie: ca } })).status, 401);
+});
+
+test('الرسم من الشرح: يلزم كود، والنتيجة لصاحبها فقط، وله حد يومي', async () => {
+  const seen = [];
+  const ai = http.createServer(async (q, r) => {
+    const c = []; for await (const x of q) c.push(x); const b = JSON.parse(Buffer.concat(c)); seen.push([q.url, b]);
+    const reply = (status, o) => { r.writeHead(status, { 'content-type': 'application/json' }); r.end(JSON.stringify(o)); };
+    if (b.fallbacks) return reply(400, { type: 'error', error: { type: 'invalid_request_error', message: 'beta' } });
+    if (b.messages[0].content.includes('انفجر')) return reply(401, { type: 'error', error: { type: 'authentication_error', message: 'x' } });
+    const v = b.messages[0].content.startsWith('SENTENCES') ? { wrong: [] } : CASES[0].raw;
+    reply(200, { id: 'm', type: 'message', role: 'assistant', model: b.model, stop_reason: 'end_turn', content: [{ type: 'thinking', thinking: '', signature: 's' }, { type: 'text', text: JSON.stringify(v) }], usage: { input_tokens: 1, output_tokens: 1 } });
+  });
+  await new Promise((r) => ai.listen(0, r));
+  const env = { ...process.env }; delete process.env.ANTHROPIC_API_KEY; process.env.ANTHROPIC_BASE_URL = `http://localhost:${ai.address().port}`; process.env.DRAW_DAILY = '2';
+  try {
+    const a = await make({ hours: 5, code: 'DRAWAAA1' }); await make({ hours: 5, code: 'DRAWBBB1' });
+    const ca = jar(await send('/api/login', 'POST', { code: 'DRAWAAA1' })), cb = jar(await send('/api/login', 'POST', { code: 'DRAWBBB1' }));
+    const go = (job, text, c, o = {}) => send('/draw/run', 'POST', { job, kind: 'drill', text, ...o }, c), read = async (job, c) => (await (await req(`/app/api/draw?job=${job}`, { headers: { cookie: c } })).json()).data, T = CASES[0].inp.text;
+    assert.equal((await go('job000', T, '')).status, 401); assert.equal(seen.length, 0);
+    assert.equal((await req('/app/api/draw?job=job000')).status, 401);
+    await go('job001', T, ca); assert.equal((await read('job001', ca)).st, 'off');
+    process.env.ANTHROPIC_API_KEY = 'k';
+    await go('job002', 'قصير', ca); assert.equal((await read('job002', ca)).st, 'bad'); assert.equal(seen.length, 0);
+    await go('job003', T, ca); const d = await read('job003', ca);
+    assert.equal(d.st, 'done'); assert.equal(d.spec.steps.length, 3); assert.deepEqual(d.wrong, []); assert.equal(await read('job003', cb), null);
+    assert.ok(seen.every(([, b]) => b.output_config.format.type === 'json_schema' && !JSON.stringify(b).includes('DRAWAAA1')));
+    await go('job004', 'انفجر انفجر انفجر', ca); assert.equal((await read('job004', ca)).st, 'fail');
+    await go('job005', T, ca); assert.equal((await read('job005', ca)).st, 'done');
+    await go('job006', T, ca); assert.equal((await read('job006', ca)).st, 'limit');
+    await go('job007', T, cb); assert.equal((await read('job007', cb)).st, 'done');
+    assert.equal((await send('/app/api/drawings', 'PUT', { v: 1, d: [{ id: 'x' }] }, ca)).status, 200);
+    const mine = async (c) => (await (await req('/app/api/drawings', { headers: { cookie: c } })).json()).data;
+    assert.equal((await mine(ca)).d[0].id, 'x'); assert.equal(await mine(cb), null);
+    await send('/api/admin/codes', 'DELETE', { id: a.id }, admin); assert.equal((await go('job008', T, ca)).status, 401);
+  } finally { process.env = env; ai.closeAllConnections(); ai.close(); }
 });
 
 test('الترحيب باسم المشترك، والاسم لا يدخل كود في الصفحة', async () => {

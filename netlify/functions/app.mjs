@@ -3,13 +3,14 @@ import { expiry } from '../../lib/codes.mjs';
 import { hasVault, readVault } from '../../lib/vault.mjs';
 import { NAMES, PART, meta, readPart, uploaded, parseRange } from '../../lib/videos.mjs';
 import { compose } from '../../lib/bar.mjs';
-import { readIdentity, saveIdentity, MAX, readNotes, saveNotes, MAX_NOTES, readSessions, saveSessions, MAX_SESSIONS } from '../../lib/identity.mjs';
+import { readIdentity, saveIdentity, MAX, readNotes, saveNotes, MAX_NOTES, readSessions, saveSessions, MAX_SESSIONS, readDrawings, saveDrawings, MAX_DRAWINGS, readJob } from '../../lib/identity.mjs';
 
-const PAGES = ['home', 'coach', 'tasks', 'plans', 'drills', 'session', 'identity'];
+const PAGES = ['home', 'coach', 'tasks', 'plans', 'drills', 'draw', 'session', 'identity'];
 const SAVED = {
   'api/identity': [readIdentity, saveIdentity, MAX],
   'api/notes': [readNotes, saveNotes, MAX_NOTES],
   'api/sessions': [readSessions, saveSessions, MAX_SESSIONS],
+  'api/drawings': [readDrawings, saveDrawings, MAX_DRAWINGS],
 };
 
 async function video(req, sec, name) {
@@ -65,6 +66,11 @@ export default async (req) => {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return json({ error: 'طلب غير صالح' }, 400);
     await write(owner, data);
     return json({ ok: true });
+  }
+  if (path === 'api/draw' && req.method === 'GET') {
+    // نتيجة طلب الرسم: يقرؤها صاحب الطلب فقط
+    const job = await readJob(sub ? sub.id : 'admin');
+    return json({ data: job && job.job === new URL(req.url).searchParams.get('job') ? job : null });
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') return json({ error: 'طريقة غير مسموحة' }, 405);
 
