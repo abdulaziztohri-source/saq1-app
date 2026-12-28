@@ -11,7 +11,7 @@ const SECRET = 'test-secret-test-secret-test-secret!';
 process.env.SITE_SECRET = SECRET;
 const root = mkdtempSync(join(tmpdir(), 'vault-'));
 mkdirSync(join(root, 'vault'));
-for (const [n, d] of [['coach.html', gzipSync('<body>COACH</body>')], ['tasks.html', gzipSync('<body>TASKS-SECRET</body>')], ['admin.txt', Buffer.from('coach-1234\n')], ['v/ten-men.mp4', Buffer.from('0123456789')]]) writeFileSync(join(root, 'vault', `${n.replaceAll('/', '__')}.enc`), seal(SECRET, n, d));
+for (const [n, d] of [['home.html', gzipSync('<head></head><body><i><!--hi--></i></body>')], ['coach.html', gzipSync('<body>COACH</body>')], ['tasks.html', gzipSync('<body>TASKS-SECRET</body>')], ['admin.txt', Buffer.from('coach-1234\n')], ['v/ten-men.mp4', Buffer.from('0123456789')]]) writeFileSync(join(root, 'vault', `${n.replaceAll('/', '__')}.enc`), seal(SECRET, n, d));
 process.chdir(root);
 
 let S, admin;
@@ -28,7 +28,7 @@ before(async () => {
 after(() => S.stop());
 
 test('بدون كود: لا صفحات ولا فيديو ولا أكواد', async () => {
-  for (const p of ['/app/tasks', '/app/coach', '/app/plans', '/app/v/ten-men.mp4', '/app/anything']) {
+  for (const p of ['/app/home', '/app/tasks', '/app/coach', '/app/plans', '/app/v/ten-men.mp4', '/app/anything']) {
     for (const cookie of ['', 'saq1=abc.def', 'saq1_admin=e30.x']) {
       const r = await req(p, { headers: { cookie } });
       assert.ok([302, 401].includes(r.status), p);
@@ -133,6 +133,19 @@ test('تعديلات المدرب على الخطط: لكل كود تعديلا�
   assert.equal((await send('/app/api/notes', 'PUT', { t: 'x'.repeat(400001) }, ca)).status, 413);
   await send('/api/admin/codes', 'DELETE', { id: a.id }, admin);
   assert.equal((await req('/app/api/notes', { headers: { cookie: ca } })).status, 401);
+});
+
+test('الترحيب باسم المشترك، والاسم لا يدخل كود في الصفحة', async () => {
+  const see = async (code, name) => {
+    await make({ hours: 5, code, name });
+    const cookie = jar(await send('/api/login', 'POST', { code }));
+    assert.equal((await req('/app', { headers: { cookie } })).headers.get('location'), '/app/home');
+    return (await req('/app/home', { headers: { cookie } })).text();
+  };
+  assert.match(await see('HELLO001', 'كوتش سعد'), /<i>أهلًا كوتش <bdi>سعد<\/bdi><\/i>/);
+  assert.match(await see('HELLO002', ''), /<i>أهلًا يا كوتش<\/i>/);
+  const x = await see('HELLO003', '<img src=x onerror=1>$&');
+  assert.doesNotMatch(x, /<img src=x/); assert.match(x, /&#60;img src=x onerror=1&#62;\$&#38;/);
 });
 
 test('الخزنة لا تُفتح بسر خاطئ', () => {

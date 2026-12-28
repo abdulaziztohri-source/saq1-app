@@ -1,6 +1,7 @@
 /** يبني نسخة معاينة من نفس صفحات الموقع في مجلد preview/ (خارج git). أكوادها تجريبية ولا تتصل بالموقع. */
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { bar } from '../lib/bar.mjs';
+import { compose } from '../lib/bar.mjs';
+import { ic, ICONS } from '../lib/icons.mjs';
 import { NAMES, PART } from '../lib/videos.mjs';
 
 const out = 'preview', p = `${out}/p`;
@@ -11,21 +12,22 @@ for (const n of NAMES) cpSync(`content/v/${n}.jpg`, `${p}/v/${n}.jpg`);
 const swap = (s, a, b) => { if (!s.includes(a)) throw new Error(`المعاينة: لم أجد ${a}`); return s.replaceAll(a, b); };
 
 // وسيط داخل كل صفحة: الروابط والطلبات تروح للإطار الخارجي بدل السيرفر
-const SHIM = `<style>:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}</style><script>{const w={};let k=0;document.documentElement.classList.add('in-preview');
-addEventListener('message',e=>{const d=e.data||{};if(e.source!==parent)return;if('theme' in d){if(d.theme)document.documentElement.dataset.theme=d.theme;else delete document.documentElement.dataset.theme}if(w[d.id]){w[d.id](d);delete w[d.id]}});
-window.goTo=u=>parent.postMessage({go:u},'*');parent.postMessage({hi:1},'*');
+const SHIM = `<script>{const w={};let k=0;document.documentElement.classList.add('in-preview');
+addEventListener('message',e=>{const d=e.data||{};if(e.source!==parent)return;if(w[d.id]){w[d.id](d);delete w[d.id]}});
+window.goTo=u=>parent.postMessage({go:u},'*');
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="/"]');if(a){e.preventDefault();goTo(a.getAttribute('href'))}});
 window.fetch=(u,o={})=>new Promise(r=>{const id='r'+(++k);w[id]=d=>r(new Response(JSON.stringify(d.body),{status:d.status,headers:{'content-type':'application/json'}}));parent.postMessage({id,url:String(u),method:o.method||'GET',body:typeof o.body==='string'?JSON.parse(o.body):null},'*')});}</script>`;
 const head = (s) => s.replace('</head>', `${SHIM}</head>`);
 const local = (s) => swap(s, '"/assets/', '"assets/');
 // تبديل طريقة العرض داخل نفس القائمة الجانبية، ولا شيء أعلى الصفحة
-const PV = '<details class="pvm"><summary>تجربة المعاينة</summary><a href="/pv/user">افتح كمشترك</a><a href="/pv/coach">افتح كمدرب (الأكواد)</a><a href="/pv/plans">دخول سريع بدون كود</a></details>';
+const PV = `<details class="pvm"><summary>${ic('try')}<span>تجربة المعاينة</span></summary><a href="/pv/user">افتح كمشترك</a><a href="/pv/coach">افتح كمدرب (الأكواد)</a><a href="/pv/plans">دخول سريع بدون كود</a></details>`;
 
 let login = local(readFileSync('public/index.html', 'utf8'));
-login = swap(login, "location.href='/app/identity'", "goTo('/app/identity')");
+login = swap(login, "location.href='/app/home'", "goTo('/app/home')");
 login = swap(login, "history.replaceState(null,'','/')", '0');
 login = swap(login, '</form>', '<p><b>للتجربة:</b> اكتب <bdi dir="ltr">NASHEEN2027</bdi>، أو أي كود تنشئه كمدرب.</p></form>');
-login = swap(login, '</body>', `<link rel="stylesheet" href="assets/menu.css"><button id="sqm" aria-expanded="false" aria-controls="sn" aria-label="افتح القائمة"><i></i><i></i><i></i></button><nav id="sn" aria-label="قائمة المعاينة"><div class="hd0"><img src="assets/logo.svg" alt="Space Foot ++"></div>${PV.replace('<details', '<details open')}</nav><div id="sb"></div><script src="assets/menu.js"></script></body>`);
+login = swap(login, '<span class="sp0"></span>', '<button id="sqm" aria-expanded="false" aria-controls="sn" aria-label="افتح القائمة"><i></i><i></i><i></i></button>');
+login = swap(login, '</body>', `<svg width="0" height="0" style="position:absolute"><symbol id="i-try" viewBox="0 0 256 256">${ICONS.try}</symbol></svg><nav id="sn" aria-label="قائمة المعاينة">${PV.replace('<details', '<details open')}</nav><div id="sb"></div><script src="assets/menu.js"></script></body>`);
 writeFileSync(`${p}/login.html`, head(login));
 
 let admin = local(readFileSync('public/admin.html', 'utf8'));
@@ -41,15 +43,16 @@ admin = swap(admin, '+location.origin', "+'رابط موقعك'");
 admin = admin.replace('</body>', `<style>#ask{border:0;border-radius:16px;padding:20px;background:var(--card);color:var(--ink);width:min(360px,90vw)}#ask::backdrop{background:#0008}#ask div{display:flex;gap:8px;margin-top:14px}#ask button{flex:1}#ask .no{background:var(--ln);border-radius:12px;font-weight:700}</style><dialog id="ask"><form method="dialog"><label id="aq" for="ai"></label><input id="ai" inputmode="decimal"><div><button class="go" value="1">تأكيد</button><button class="no" value="" formnovalidate>إلغاء</button></div></form></dialog><script>const ask=(q,v)=>new Promise(r=>{const d=document.getElementById('ask'),i=document.getElementById('ai');document.getElementById('aq').textContent=q;i.hidden=v==null;i.value=v??'';d.returnValue='';d.onclose=()=>r(d.returnValue?(v==null?true:i.value):null);d.querySelector('form').onsubmit=e=>{e.preventDefault();d.close(e.submitter?.value??'1')};d.showModal()});</script></body>`);
 writeFileSync(`${p}/admin.html`, head(admin));
 
-for (const page of ['identity', 'coach', 'tasks', 'plans', 'drills']) {
+for (const page of ['home', 'identity', 'coach', 'tasks', 'plans', 'drills']) {
   const html = head(readFileSync(`content/${page}.html`, 'utf8').replace(/<meta name="claude:search"[^>]*>\n?/, ''));
-  let b = local(bar(page, 987654321, []));
+  let b = local(compose(html, page, 987654321, [], 'NM0'));
+  b = b.replaceAll('أهلًا كوتش <bdi>NM0</bdi>', '<span class="nm0">أهلًا يا كوتش</span>');
+  b = b.replace('</body>', () => "<script>{const n=new URLSearchParams(location.search).get('n');if(n)document.querySelectorAll('.nm0').forEach(e=>{const b=document.createElement('bdi');b.textContent=n;e.replaceChildren('أهلًا كوتش ',b)})}</script></body>");
   b = swap(b, '<p id="sqt">', `${PV}<p id="sqt">`);
   b = swap(b, 'const left=987654321', "const left=Number(new URLSearchParams(location.search).get('left'))||null");
   b = swap(b, "location.replace('/?locked=1')", "goTo('/?locked=1')");
-  b = swap(b, 'if(end!==null){', "if(end===null){t.textContent='وضع المدرب';const a=document.getElementById('sqo');a.textContent='الأكواد';a.href='/admin.html'}\nif(end!==null){");
-  const at = html.lastIndexOf('</body>');
-  writeFileSync(`${p}/${page}.html`, html.slice(0, at) + b + html.slice(at));
+  b = swap(b, 'if(end!==null){', "if(end===null){t.textContent='وضع المدرب';const a=document.getElementById('sqo');a.lastElementChild.textContent='الأكواد';a.href='/admin.html'}\nif(end!==null){");
+  writeFileSync(`${p}/${page}.html`, b);
 }
 
 writeFileSync(`${out}/index.html`, `<!DOCTYPE html>
@@ -59,8 +62,7 @@ writeFileSync(`${out}/index.html`, `<!DOCTYPE html>
 <style>
 @font-face{font-family:B;font-weight:500;src:url(p/assets/b500.woff) format('woff')}
 @font-face{font-family:B;font-weight:800;src:url(p/assets/b800.woff) format('woff')}
-:root{color-scheme:light dark;--bg:light-dark(#E9F0EB,#0A2016)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#072A1B}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--bg);font:500 16px/1.45 B,Tahoma,sans-serif;overflow:hidden}
 button{font:800 16px B,Tahoma,sans-serif;min-height:48px;padding:4px 16px;border:0;background:#F26B1D;color:#0B2A1C;cursor:pointer}
@@ -74,7 +76,7 @@ const NAMES=${JSON.stringify(NAMES)},PART=${PART},H=36e5,KEY='saq1-preview';
 let saver=null;const $=i=>document.getElementById(i),now=()=>Date.now(),iso=t=>new Date(t).toISOString();
 // أكواد تجريبية للبداية، وتنحفظ في هذا المتصفح فقط
 const seed=()=>[
-{id:'1',code:'NASHEEN2027',name:'مشترك تجريبي',hours:168,createdAt:iso(now()),activatedAt:null,disabled:false},
+{id:'1',code:'NASHEEN2027',name:'كوتش سعد',hours:168,createdAt:iso(now()),activatedAt:null,disabled:false},
 {id:'2',code:'TAJRIBA48',name:'كود شغّال',hours:48,createdAt:iso(now()-20*H),activatedAt:iso(now()-20*H),disabled:false},
 {id:'3',code:'MUNTAHI24',name:'كود منتهي',hours:24,createdAt:iso(now()-90*H),activatedAt:iso(now()-80*H),disabled:false}];
 let st={codes:seed(),role:'user',user:null,admin:true};
@@ -108,15 +110,13 @@ if('hours' in b){if(!okH(b.hours))return err(400,'اكتب عدد ساعات ص�
 const go=v=>{if(v.startsWith('/pv/')){MODE[v.slice(4)]?.();return}const[u,h]=v.split('#'),[path,q]=u.split('?'),pg=path.replace('/app/','');let src='login.html'+(q?'?'+q:'');
 if(path==='/admin.html'){st.role='coach';src='admin.html'}
 else if(pg==='logout')st.user=null;
-else if(path.startsWith('/app/')){if(st.role==='coach'&&st.admin)src=pg+'.html';else{const c=st.codes.find(x=>x.id===st.user);src=c&&status(c)==='active'?pg+'.html?left='+(expiry(c)-now()):'login.html?locked=1'}}
+else if(path.startsWith('/app/')){if(st.role==='coach'&&st.admin)src=pg+'.html';else{const c=st.codes.find(x=>x.id===st.user);src=c&&status(c)==='active'?pg+'.html?left='+(expiry(c)-now())+'&n='+encodeURIComponent(c.name.replace(/^(ال)?(كوتش|كابتن|مدرب)\\s+/,'')):'login.html?locked=1'}}
 save();$('f').src='p/'+src+(h?'#'+h:'');paint()};
 const paint=()=>{$('dl').hidden=!saver||st.role!=='coach'||!$('f').src.includes('admin')};
-const theme=()=>$('f').contentWindow?.postMessage({theme:document.documentElement.dataset.theme||''},'*');
-addEventListener('message',e=>{if(e.source!==$('f').contentWindow)return;const d=e.data||{};if(d.hi)theme();if('full' in d)document.body.classList.toggle('full',!!d.full);if(d.go)go(d.go);if(d.id){const[s,b]=api(d.url,d.method,d.body);save();paint();$('f').contentWindow.postMessage({id:d.id,status:s,body:b},'*')}});
-const themeWatch=new MutationObserver(theme);themeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-const MODE={user:()=>{st.role='user';const c=st.codes.find(x=>x.id===st.user);go(c&&status(c)==='active'?'/app/identity':'/')},
+addEventListener('message',e=>{if(e.source!==$('f').contentWindow)return;const d=e.data||{};if('full' in d)document.body.classList.toggle('full',!!d.full);if(d.go)go(d.go);if(d.id){const[s,b]=api(d.url,d.method,d.body);save();paint();$('f').contentWindow.postMessage({id:d.id,status:s,body:b},'*')}});
+const MODE={user:()=>{st.role='user';const c=st.codes.find(x=>x.id===st.user);go(c&&status(c)==='active'?'/app/home':'/')},
 // اختصار: يفتح الخطط مباشرة بدخول تجريبي
-plans:()=>{st.role='user';let c=st.codes.find(x=>x.id===st.user);if(!c||status(c)!=='active'){c=st.codes.find(x=>status(x)==='active');if(!c){c={id:gen(),code:gen(),name:'دخول سريع',hours:168,createdAt:iso(now()),activatedAt:iso(now()),disabled:false};st.codes.unshift(c)}st.user=c.id}go('/app/plans')},
+plans:()=>{st.role='user';let c=st.codes.find(x=>x.id===st.user);if(!c||status(c)!=='active'){c=st.codes.find(x=>status(x)==='active');if(!c){c={id:gen(),code:gen(),name:'دخول سريع',hours:168,createdAt:iso(now()),activatedAt:iso(now()),disabled:false};st.codes.unshift(c)}st.user=c.id}go('/app/home')},
 coach:()=>go('/admin.html')};
 // يجمع الفيديوهات في ملف ZIP واحد بدون ضغط، ثم يحفظه بضغطة ثانية
 const CT=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});

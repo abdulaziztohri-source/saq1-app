@@ -2,10 +2,10 @@ import { secret, noSecret, json, reply, redirect, subscriber, isAdmin, setCookie
 import { expiry } from '../../lib/codes.mjs';
 import { hasVault, readVault } from '../../lib/vault.mjs';
 import { NAMES, PART, meta, readPart, uploaded, parseRange } from '../../lib/videos.mjs';
-import { bar } from '../../lib/bar.mjs';
+import { compose } from '../../lib/bar.mjs';
 import { readIdentity, saveIdentity, MAX, readNotes, saveNotes, MAX_NOTES } from '../../lib/identity.mjs';
 
-const PAGES = ['coach', 'tasks', 'plans', 'drills', 'identity'];
+const PAGES = ['home', 'coach', 'tasks', 'plans', 'drills', 'identity'];
 
 async function video(req, sec, name) {
   const m = await meta(name);
@@ -63,14 +63,13 @@ export default async (req) => {
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') return json({ error: 'طريقة غير مسموحة' }, 405);
 
-  if (!path) return redirect('/app/identity');
+  if (!path) return redirect('/app/home');
   if (PAGES.includes(path)) {
     const up = await uploaded();
     const missing = path === 'coach' ? NAMES.filter((n) => !up.has(n) && !hasVault(`v/${n}.mp4`)) : [];
     const left = sub ? expiry(sub) - Date.now() : null;
     const html = readVault(sec, `${path}.html`).toString('utf8');
-    const at = html.lastIndexOf('</body>');
-    return reply(html.slice(0, at) + bar(path, left, missing) + html.slice(at), 200, { 'content-type': 'text/html; charset=utf-8' });
+    return reply(compose(html, path, left, missing, sub?.name), 200, { 'content-type': 'text/html; charset=utf-8' });
   }
   const v = /^v\/([a-z0-9-]+)\.(mp4|jpg)$/.exec(path);
   if (v && NAMES.includes(v[1])) {
