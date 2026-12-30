@@ -1,4 +1,4 @@
-/* هوية Space Foot ++: الوضع الليلي أساسي، والنهاري من الزر أعلى الصفحة */
+/* هوية سوبر كوتش: الوضع الليلي أساسي، والنهاري من الزر أعلى الصفحة */
 @font-face{font-family:SF;font-weight:400;font-display:swap;src:url(alexandria-arabic-400.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
 @font-face{font-family:SF;font-weight:400;font-display:swap;src:url(alexandria-latin-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+2013-2014,U+00D7}
 @font-face{font-family:SF;font-weight:500;font-display:swap;src:url(alexandria-arabic-500.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
@@ -57,3 +57,9 @@ html body .sb2 button:is(#edp,#edr,[data-lk]){background:light-dark(#2A7A54,#175
 html body main.in>h1{margin-bottom:20px}
 @media(max-width:860px){html body .sb2 b{flex:1 0 100%}html body .scd{width:calc(100% + 32px);margin-inline:-16px}}
 html body .fo button{flex-basis:112px;white-space:nowrap}html body #pr{border-radius:0;background:#0C3A26}html body .pc{background:#072A1B}html body .pc button{border-radius:12px;background:#17513A}html body .pc #pn{background:var(--go);color:#1B0D04}
+/* لمسات الحركة: ضوء يدور حول الخطوة التالية، ولمعة على الزر الرئيسي وحده */
+@property --bm{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes bm{to{--bm:360deg}}@keyframes shm{0%,55%{background-position:130% 0}100%{background-position:-60% 0}}
+html body #nxt .nc.on{position:relative}html body #nxt .nc.on::after{content:"";position:absolute;inset:-4px;padding:3px;border-radius:18px;pointer-events:none;background:conic-gradient(from var(--bm),#0000 0 62%,light-dark(#F26B1D,#FFC39B) 82%,light-dark(#155C3B,#FFFFFF) 92%,#0000 96%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:bm 5s linear infinite}
+html body :is(.ho .btn:not(.c),#f button.go){background-image:linear-gradient(105deg,#fff0 38%,#ffffff73 50%,#fff0 62%);background-size:220% 100%;background-repeat:no-repeat;background-position:130% 0;animation:shm 5s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){html body #nxt .nc.on::after{display:none}}@media print{html body #nxt .nc.on::after{display:none}}

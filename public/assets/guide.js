@@ -48,3 +48,9 @@ go();
 if(!F)fetch('/app/api/identity').then(r=>r.json()).then(({data:q})=>{if(!F&&q&&D.F.includes(q.f)){setF(q.f);go()}}).catch(()=>{});
 /* الرئيسية: زر يكمل من آخر صفحة */
 if(PG==='home'){const b=document.getElementById('last');try{const[u,t]=JSON.parse(get('sf-last'));if(/^\/app\/[a-z]+(#|$)/.test(u)){b.href=u;b.querySelector('b').textContent=t;b.hidden=false}}catch{}}}
+/* لمسات الحركة: البطاقات تظهر بهدوء مع النزول، والأرقام تعدّ مرة واحدة. بدونها كل شيء ظاهر كالعادة */
+if('IntersectionObserver'in window&&Element.prototype.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const Q='.sg>a,.ks>a,.wy>li,.vs>figure,.ft',seen=new WeakSet,
+io=new IntersectionObserver(L=>{let i=0;for(const x of L)if(x.isIntersecting){io.unobserve(x.target);x.target.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1}],{duration:420,delay:Math.min(i++,5)*55,easing:'cubic-bezier(.2,.7,.3,1)',fill:'backwards'})}},{rootMargin:'0px 0px 30px'}),
+add=()=>document.querySelectorAll(Q).forEach(e=>{if(!seen.has(e)){seen.add(e);io.observe(e)}});
+add();new MutationObserver(add).observe(document.querySelector('main')||document.body,{childList:true,subtree:true});
+document.querySelectorAll('[data-n]').forEach(e=>{const n=+e.dataset.n;let t0=0;const f=t=>{t0||=t;const p=Math.min(1,(t-t0)/1400);e.textContent=Math.round(n*(1-(1-p)**3));if(p<1)requestAnimationFrame(f)};new IntersectionObserver((x,o)=>{if(x[0].isIntersecting){o.disconnect();requestAnimationFrame(f)}}).observe(e)})}

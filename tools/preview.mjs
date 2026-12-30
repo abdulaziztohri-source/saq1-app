@@ -61,7 +61,7 @@ for (const page of ['home', 'identity', 'coach', 'tasks', 'plans', 'drills', 'dr
 }
 
 writeFileSync(`${out}/index.html`, `<!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>معاينة موقع المدرب | ⁦Space Foot ++⁩</title>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>معاينة موقع المدرب | سوبر كوتش</title>
 <meta name="claude:search" content="نسخة تجربة من موقع مدرب كرة قدم قبل تحديثه. يفتحها المدرب كمشترك أو كمدرب، ويجرب الأكواد ويبني هوية فريقه ويرسم شرحه ويتصفح الخطط ومهام اللاعبين والتدريبات والفيديوهات. Preview and staging copy of a football coaching subscription site.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
