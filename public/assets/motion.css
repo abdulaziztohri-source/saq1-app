@@ -1,0 +1,18 @@
+/* حركات الصفحة الرئيسية. تشتغل مع الصنف anim فقط، وبدونه كل شيء ظاهر وثابت */
+.mq{overflow-x:auto;scrollbar-width:none;background:var(--card);border-bottom:1px solid var(--ln);padding-block:12px}
+.mq::-webkit-scrollbar{display:none}
+.mt0{display:flex;width:max-content}
+.mg{display:flex;gap:10px;padding-right:10px}
+.mq a{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 16px 4px 10px;border-radius:12px;background:var(--tag);font-weight:700;font-size:17px;white-space:nowrap}
+.mq svg{width:58px;height:36px;fill:var(--te)}
+.anim .mq{overflow:hidden}
+.anim .mt0{animation:mq 70s linear infinite}
+.mq:is(:hover,:focus-within,.hold) .mt0{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(-50%)}}
+.ho .bs{max-width:350px;margin-inline:auto;gap:10px}
+.ho .bs .big{flex:1 0 100%;min-height:60px;font-size:20px;position:relative;overflow:hidden}
+.ho .bs .btn.c{flex:1 1 0;font-size:15px;padding-inline:6px;white-space:nowrap}
+.anim .big::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#fff0 38%,#ffffff73 50%,#fff0 62%);transform:translateX(-110%);animation:sh 4.5s ease-in-out 1.2s infinite}
+@keyframes sh{0%{transform:translateX(-110%)}28%,100%{transform:translateX(110%)}}
+.anim .wy li{transition:opacity .55s ease-out,transform .55s ease-out}
+.anim .wy li.pre{opacity:0;transform:translateY(26px)}
