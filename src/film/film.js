@@ -105,10 +105,10 @@ const MC = document.createElement('canvas').getContext('2d'), Z = [[32, 3], [40,
 /** كلام طويل: صفحات متتابعة بنفس السطور، ولا نحذف منه شيئًا */
 export const pages = (t, z = 1) => { MC.font = `800 ${Z[z][0]}px ${F}`; const l = wrap(MC, iso(t), TW), o = []; for (let i = 0; i < l.length; i += Z[z][1]) o.push(l.slice(i, i + Z[z][1]).join('\n')); return o; };
 const fitC = new Map();
-function bar(c, { ic, sm = '', tx = '', sub = '', z = null }) {
+function bar(c, { ic, sm = '', tx = '', sub = '', z = null, col = 0 }) {
   c.save(); c.shadowColor = '#0004'; c.shadowBlur = 20; c.shadowOffsetY = 6; box(c, 218, 884, 1484, 172, 14, '#fff'); c.restore(); c.save(); c.beginPath(); c.roundRect(218, 884, 1484, 172, 14); c.clip(); c.fillStyle = OR; c.fillRect(1686, 884, 16, 172); c.restore();
   if (LG.d) { const w = 250, h = w * LG.d.height / LG.d.width; c.drawImage(LG.d, 244, 970 - h / 2, w, h); c.fillStyle = '#CADBD1'; c.fillRect(520, 970 - h / 2, 2, h); }
-  ic = iso(ic); let bz = 36; c.font = `800 36px ${F}`; const bw = Math.max(98, c.measureText(ic).width + 48); while (c.measureText(ic).width > bw - 30) c.font = `800 ${--bz}px ${F}`; box(c, 1660 - bw, 921, bw, 98, 49, '#1B7A4E'); txt(c, ic, 1660 - bw / 2, 970 + bz * 0.36, bz, '#fff');
+  ic = iso(ic); let bz = 36; c.font = `800 36px ${F}`; const bw = Math.max(98, c.measureText(ic).width + 48); while (c.measureText(ic).width > bw - 30) c.font = `800 ${--bz}px ${F}`; box(c, 1660 - bw, 921, bw, 98, 49, col ? OR : '#1B7A4E'); txt(c, ic, 1660 - bw / 2, 970 + bz * 0.36, bz, col ? IN : '#fff');
   const x = 1660 - bw - 28, w = x - 548, key = [ic, tx, sub, z, sm ? 1 : 0].join('|'); let q = fitC.get(key);
   if (!q) { let f = z === null ? 40 : Z[z][0], l, m; for (; ; f--) { c.font = `800 ${f}px ${F}`; l = wrap(c, iso(tx), w); const g = Math.min(26, f - 4); c.font = `700 ${g}px ${F}`; m = sub ? wrap(c, iso(sub), w) : []; if ((sm ? 29 : 0) + l.length * f * 1.3 + m.length * g * 1.3 <= 156 || f <= 17) { q = { f, l, m, g }; break; } } if (fitC.size > 400) fitC.clear(); fitC.set(key, q); }
   let y = 970 - ((sm ? 29 : 0) + q.l.length * q.f * 1.3 + q.m.length * q.g * 1.3) / 2; if (sm) { txt(c, iso(sm), x, y + 23, 24, '#1B7A4E', 'right', 700); y += 29; }
@@ -161,4 +161,4 @@ export function mount(el, o) {
   const api = { kill() { if (dead) return; dead = true; cancelAnimationFrame(raf); removeEventListener('keydown', esc); document.removeEventListener('fullscreenchange', fs); if (r.classList.contains('big') && parent !== window) parent.postMessage({ full: false }, '*'); if (NOW === api) NOW = null; }, go, play, seek: (j, x) => { play(false); i = j; t = x; mark(); show(); }, S, get, at: () => [i, t, on] };
   NOW = api; load().then(() => { if (dead) return; mark(); show(); if (o.auto) play(true); }); return api;
 }
-export { load };
+export { load, maker };
