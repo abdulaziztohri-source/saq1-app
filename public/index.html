@@ -20,4 +20,4 @@ try{const r=await fetch('/api/login',{method:'POST',headers:{'content-type':'app
 if(r.ok){location.href='/app/home';return}
 msg.textContent=r.status===429?'محاولات كثيرة. انتظر دقيقة ثم جرّب.':(await r.json().catch(()=>({}))).error||'صار خطأ، جرّب مرة ثانية'}catch{msg.textContent='تأكد من الإنترنت وجرّب مرة ثانية'}
 b.disabled=false}
-</script><script src="/assets/ball.js"></script></body></html>
+</script><script src="/assets/pitch.js"></script></body></html>
