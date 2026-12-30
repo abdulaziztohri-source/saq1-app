@@ -27,6 +27,31 @@ export const PLAY = {
   '3-2-4-1': { i: 'فريق يستحوذ بمربع، و2 يدخل بجانب 6', a: '4>2 2>8 8>9', s: '2 يستلم في العمق، و8 يلعب إلى 9', j: 'سيطرة على الوسط، وعرض ثابت من 11 و7', b: '5>2 2>10 10>11', z: '6 10 8 2', g: 'مربع الوسط', u: '2 يغيّر اللعب إلى 10، و11 ينتظر على الخط', p: 'h', r: [0, 1] },
   '3-3-4': { i: 'فريق يهاجم بكل قوته في آخر المباراة', a: '3>6 6>10 10>11', s: '6 يغيّر اللعب إلى 10، و11 يستلم على الخط', j: 'أربعة في الأمام، و6 للكرة الثانية', b: '4>6 6>8 8>7', z: '8 7 2', g: 'هجوم من الطرف', u: '8 يصل خلف وسطهم، وأمامه 7 و2', p: 'h', w: '11 2', r: [1, 0] },
 };
+/** البناء من الخلف والإنهاء. m الشكل قبل الخروج، c التمرير (1 الحارس)، s الشرح، x صناعة الفرصة، xs شرحها، y دخول المنطقة والتسديد (الرقم مع ! تسديد)، ys شرحها */
+export const ENDS = {
+  '4-3-3': { m: '5:14,18+4:14,50+3:34,7+2:34,61+6:28,34', c: '1>5 5>6 6>2 2>8', s: 'القلبان يفتحان، و6 بينهما يغيّر اللعب إلى 2', x: '6>8 8>7 7~97,60', xs: '7 يصل إلى خط المرمى', y: '10:93,31+9:99,39+11:98,23+7>10 10!', ys: 'كرة راجعة إلى 10، و9 و11 يشغلان القائمين' },
+  '4-2-3-1': { m: '6:15,34+5:17,16+4:17,52+3:38,7+2:38,61+8:34,40', c: '1>6 6>4 4>8 8>10', s: '6 ينزل بين القلبين، فيصبح عندنا ثلاثة ضد مهاجمين', x: '6>11 3:97,7+11>3', xs: '11 يجذب الظهير، و3 يتجاوز من خلفه', y: '9:99,29+7:98,44+10:93,36+3>10 10!', ys: '9 يهاجم القائم القريب، و10 يصل خلفه ويسدد' },
+  '4-4-2': { m: '5:15,18+4:15,50+3:33,7+2:33,61+9:60,50', c: '1>4 4>2 2>9 9>8', s: 'من الظهير إلى المهاجم مباشرة، ثم يسقطها إلى 8', x: '8>7 2:95,61+7>2', xs: '7 يدخل للعمق، و2 يستلم خلف الظهير', y: '9:98,39+10:98,27+11:93,20+2>10 10!', ys: 'عرضية إلى القائم البعيد: مهاجمان والجناح 11 في المنطقة' },
+  '4-4-1-1': { m: '10:46,32+5:15,18+4:15,50+3:32,7+2:32,61+7:54,59', c: '1>5 5>6 6>10 10>7', s: '10 ينزل بين الخطوط، ويفتح إلى 7', x: '6>10 10>7 7~94,57', xs: '10 يجد 7 في المساحة خلف الظهير', y: '9:98,39+11:97,25+10:91,32+7>9 9!', ys: '9 يسبق القلب إلى القائم القريب' },
+  '4-5-1': { m: '5:15,18+4:15,50+3:35,8+2:32,61', c: '1>4 4>6 6>3 3>11', s: '6 يلف باللعب من جهة 4 إلى جهة 3', x: '6>10 10>11 11~96,10', xs: '11 ينطلق في المساحة', y: '9:99,29+7:98,43+8:90,35+11>7 7!', ys: '9 يجذب القلبين، والجناح البعيد 7 يصل وينهي' },
+  '4-1-4-1': { m: '5:15,24+4:15,44+3:29,17+2:29,51', c: '1>5 5>3 3>6 6>8', s: '3 و2 بجانب 6، فيجد دائمًا تمريرة قريبة', x: '6>10 11:97,8+10>11', xs: '10 يستلم خلف وسطهم ويطلق 11', y: '9:99,30+8:93,37+7:98,46+11>8 8!', ys: '8 يصل متأخرًا إلى نقطة الجزاء' },
+  '4-3-1-2': { m: '5:15,19+4:15,49+3:36,7+2:46,62', c: '1>5 5>6 6>8 8>2', s: 'ثلاثة وسط يجذبون الضغط، ثم يخرج 8 إلى 2', x: '6>8 8>7 7>10', xs: '7 يستلم وظهره للمرمى ويلعب إلى 10', y: '9:97,26+10>9 9!', ys: '9 يهاجم خلف القلب، و10 يمرر في المساحة' },
+  '4-1-2-1-2': { m: '5:15,19+4:15,49+3:34,7+2:34,61', c: '1>4 4>6 6>11 11>10', s: 'الكرة تصعد داخل المعيّن: 6 ثم 11 ثم 10', x: '6>8 8>2 2~96,59', xs: 'العمق مزدحم، فنخرج إلى الظهير 2', y: '9:99,39+7:93,34+11:98,26+2>11 11!', ys: 'ثلاثة في المنطقة، و11 حر عند القائم البعيد' },
+  '4-2-2-2': { m: '5:15,19+4:15,49+3:34,7+2:34,61', c: '1>5 5>6 6>10 10>7', s: '6 يكسر الخط بتمريرة واحدة إلى 10', x: '6>8 10:82,49+2:93,61+8>2', xs: '10 يدخل، والظهير 2 يعطي العرض', y: '7:98,39+9:97,27+2>9 9!', ys: '7 للقريب، و9 للبعيد' },
+  '4-3-2-1': { m: '5:15,19+4:15,49+3:34,7+2:52,62', c: '1>4 4>8 8>7 7>2', s: '7 يستلم بين الخطوط، ثم يفتح إلى 2', x: '6>10 10>3 3~96,8', xs: 'العمق يجذبهم، والعرض من الظهير 3', y: '9:99,30+7:93,36+2:98,46+3>7 7!', ys: '9 يسحب القلب معه، و7 يصل مكانه' },
+  '4-2-4': { m: '5:15,19+4:15,49+3:22,7+2:30,61+10:60,28', c: '1>5 5>3 3>6 6>10', s: '3 يجذب الضغط إليه، ثم نلعب من خلاله إلى 10', x: '6>3 3>11 11~97,9', xs: 'اثنان ضد واحد على الطرف', y: '10:99,29+9:93,35+7:98,44+11>9 9!', ys: 'ثلاثة مهاجمين في المنطقة، و9 عند نقطة الجزاء' },
+  '2-3-5': { m: '5:16,22+4:16,46', c: '1>4 4>2 2>6 6>10', s: '2 و6 يصنعان الزيادة أمام القلبين', x: '6>2 2>8 8>9', xs: '8 يلعب إلى 9 وينطلق', y: '8:97,43+9>8 8!', ys: 'تمريرة وخذ: 9 يعيدها إلى 8 خلف الدفاع' },
+  '3-5-2': { m: '3:17,14+5:14,34+4:17,54+11:48,6+2:44,62', c: '1>3 3>5 5>4 4>2 2>8', s: 'الكرة تدور بين القلوب الثلاثة حتى يتحرر 2', x: '6>8 8>2 2~96,60', xs: 'الظهير 2 يصل إلى خط المرمى', y: '9:99,39+7:93,33+11:98,24+2>11 11!', ys: 'من ظهير إلى ظهير: 11 ينهي عند القائم البعيد' },
+  '5-3-2': { m: '3:16,17+5:14,34+4:16,51+10:54,18+9:62,30', c: '1>3 3>11 11>9 9>10', s: 'نخرج من الطرف إلى 9، وهو يحجزها إلى أن يصل 10', x: '6>8 8>7', xs: '7 يستلم ويحجز القلب خلفه', y: '9:97,27+7>9 9!', ys: 'مهاجم يحجز، والثاني يخترق خلف الدفاع' },
+  '5-4-1': { m: '3:16,17+5:14,34+4:16,51+2:34,62+7:52,51', c: '1>5 5>4 4>2 2>7', s: '7 يدخل للعمق ويفتح الخط أمام 2', x: '8>6 6>11 11~95,9', xs: 'الهجمة تخرج من الطرف عن طريق الظهير 11', y: '9:99,30+10:92,21+7:93,37+2:98,46+11>2 2!', ys: 'الهجمة تبدأ من ظهير، وتنتهي عند الظهير البعيد' },
+  '5-2-3': { m: '3:16,17+5:14,34+4:16,51+2:44,62+7:60,49', c: '1>5 5>8 8>7 7>2', s: 'ثلاثة قلوب ولاعبا ارتكاز، ثم الكرة إلى الثلاثي', x: '8>6 6>10 10>9', xs: '9 يستلم بين القلبين', y: '7:96,42+9>7 7!', ys: '9 يلعبها جانبية، و7 يخترق من الداخل' },
+  '3-4-3': { m: '3:17,14+5:14,34+4:17,54+11:42,6+2:50,62', c: '1>3 3>11 11>6 6>8 8>2', s: '6 و8 ينقلان اللعب من ظهير إلى ظهير', x: '6>8 8>2 7:96,54+2>7', xs: '7 يجري داخل الظهير ويستلم خلفه', y: '9:99,38+10:93,31+11:98,22+7>10 10!', ys: 'كرة راجعة إلى 10، و9 عند القائم القريب' },
+  '3-4-1-2': { m: '3:17,14+5:14,34+4:17,52+11:44,6+2:44,62', c: '1>4 4~28,51 4>8 8>10', s: 'القلب 4 يجري بالكرة ويجذب لاعب وسطهم', x: '6>9 11:96,8+9>11', xs: '9 ينزل ويلعب خلف الظهير إلى 11', y: '7:99,38+9:92,24+10:92,34+11>10 10!', ys: '10 يصل من الخلف إلى نقطة الجزاء' },
+  '3-1-4-2': { m: '3:17,14+5:14,34+4:17,54', c: '1>5 5>6 6>10 10>11', s: '6 وحده بين مهاجميهم، و10 يستلم خلف وسطهم', x: '6>8 8>2 2~95,61', xs: '8 يجذب الظهير، و2 يتجاوزه', y: '7:99,39+9:97,28+10:92,21+2>7 7!', ys: '7 يسبق إلى القائم القريب، و9 للبعيد' },
+  '3-4-2-1': { m: '3:17,14+5:14,34+4:17,54+11:42,6+2:42,62', c: '1>3 3>6 6>7 7>9', s: '6 يلعبها مائلة إلى 7، و7 يجد 9', x: '3>6 6>7', xs: '7 يستلم ويلف في نصف المساحة', y: '9:97,44+7>9 9!', ys: '9 يجري من العمق إلى خلف القلب، و7 يمرر له' },
+  '3-2-4-1': { m: '3:17,14+5:14,34+4:17,54+6:32,25+2:32,43', c: '1>4 4>2 2>6 6>10', s: '2 و6 جنبًا إلى جنب، و10 خلف خط الضغط', x: '2>8 8>7 8:96,54+7>8', xs: '8 يلعب إلى 7 ويجري خلف الظهير', y: '9:99,38+10:93,31+11:98,23+8>9 9!', ys: '9 ينهي من القائم القريب، و10 خلفه' },
+  '3-3-4': { m: '3:17,14+5:14,34+4:17,54+9:63,25+11:72,8', c: '1>3 3>10 10>9 9>11', s: 'نلعب للأمام بسرعة: 9 يستلم ويفتح إلى 11', x: '6>10 10>11 11~95,8', xs: '11 جناح حقيقي يصل إلى خط المرمى', y: '9:99,29+7:98,39+2:97,48+8:91,34+11>7 7!', ys: 'أربعة في المنطقة، و8 للكرة الثانية' },
+};
 const H = Math.hypot, px = (p) => [PX.x + p[0] * PX.s, PX.y + p[1] * PX.s], mix = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u], dist = (a, b) => H(a[0] - b[0], a[1] - b[1]);
 const sd = (c, a, b) => { const x = b[0] - a[0], y = b[1] - a[1], t = cl(((c[0] - a[0]) * x + (c[1] - a[1]) * y) / (x * x + y * y || 1)); return [a[0] + x * t, a[1] + y * t]; };
 const T = { fill: '#fff', ring: '#0B2A1C', ink: '#0B2A1C' }, GK = { n: 'ح', fill: '#F26B1D', ink: '#0C3A26' }, OK = 'ح', and = (a) => (a.length < 2 ? a[0] ?? '' : `${a.slice(0, -1).join(' و')} و${a.at(-1)}`);
@@ -38,8 +63,8 @@ function clear(D, us, lanes = [], keep = []) {
   for (let i = 0; i < 260; i++) for (const n of N) { const p = P[n]; if (i < 180) { p[0] += (D[n][0] - p[0]) * 0.06; p[1] += (D[n][1] - p[1]) * 0.06; } for (const q of U) push(p, q, 6); for (const l of lanes) push(p, sd(p, ...l), 4.2); for (const m in P) if (m !== n) push(p, P[m], 6.2); p[0] = cl(p[0], 3, 102); p[1] = cl(p[1], 3, 65); }
   return P;
 }
-const parse = (s) => s.split(' ').map((g) => g.split('+').map((q) => { const m = q.match(/^(\w+)([>:~])(\w+)(?:,(\d+))?$/); return { k: { '>': 'pass', ':': 'run', '~': 'drib' }[m[2]], n: m[1], to: m[2] === '>' ? m[3] : [+m[3], +m[4]] }; }));
-const DU = { pass: 0.85, run: 1.3, drib: 1.6 };
+const parse = (s) => s.split(' ').map((g) => g.split('+').map((q) => { const e = q.match(/^(\w+)!$/); if (e) return { k: 'shot', n: e[1] }; const m = q.match(/^(\w+)([>:~])(\w+)(?:,(\d+))?$/); if (m[1] === '1') m[1] = OK; return { k: { '>': 'pass', ':': 'run', '~': 'drib' }[m[2]], n: m[1], to: m[2] === '>' ? m[3] : [+m[3], +m[4]] }; }));
+const DU = { pass: 0.85, run: 1.3, drib: 1.6, shot: 0.55 };
 /** يبني مشاهد متتالية: كل لقطة تبدأ من حيث انتهت التي قبلها */
 function reel() {
   const B = [], ST = { us: null, op: null, b: null }; let t = 0;
@@ -47,16 +72,16 @@ function reel() {
   const add = (o) => { const a = { us: ST.us ?? o.us, op: ST.op ?? o.op }, z = { us: { ...a.us, ...o.us }, op: { ...a.op, ...o.op } }; B.push({ ...o, t, a, z, m: o.m ?? [0, 1.6], ball: o.ball ?? [], b0: ST.b }); t += o.d; ST.us = z.us; ST.op = z.op; if (o.own) ST.b = o.own; };
   return { B, ST, add, get dur() { return t; } };
 }
-const spot = (P, w) => (w[0] === 'o' ? P.op[w.slice(1)] : P.us[w]);
+const spot = (P, w) => (typeof w !== 'string' ? w : w[0] === 'o' ? P.op[w.slice(1)] : P.us[w]);
 /** أسهم اللعب بأماكن بداية كل خطوة، والتمريرة للاعب يجري تذهب إلى نهاية جريه */
-function moves(us, str) { const U = { ...us }, G = parse(str), L = []; G.forEach((g, i) => { for (const q of g) if (q.k !== 'pass') { L.push({ i, k: q.k, n: q.n, a: U[q.n], b: q.to }); U[q.n] = q.to; } for (const q of g) if (q.k === 'pass') L.push({ i, k: 'pass', n: q.n, to: q.to, a: U[q.n], b: U[q.to] }); }); return { L, U, n: G.length }; }
+function moves(us, str) { const U = { ...us }, G = parse(str), L = []; G.forEach((g, i) => { for (const q of g) if (q.k === 'run' || q.k === 'drib') { L.push({ i, k: q.k, n: q.n, a: U[q.n], b: q.to }); U[q.n] = q.to; } for (const q of g) if (q.k === 'pass') L.push({ i, k: 'pass', n: q.n, to: q.to, a: U[q.n], b: U[q.to] }); for (const q of g) if (q.k === 'shot') { const y = U[q.n][1] < 34 ? 36.6 : 31.4; L.push({ i, k: 'shot', n: q.n, to: [106, y], a: U[q.n], b: [104.5, y] }); } }); return { L, U, n: G.length }; }
 function wave(c, a, b, u) { const d = dist(a, b), x = (b[0] - a[0]) / d, y = (b[1] - a[1]) / d, s = 34, e = d - 8, n = (e - s) * u; if (n < 10) return; c.beginPath(); for (let i = 0; i <= n; i += 3) { const q = s + i, w = i < e - s - 22 ? 8 * Math.sin(i / 26 * Math.PI * 2) : 0; c[i ? 'lineTo' : 'moveTo'](a[0] + x * q - y * w, a[1] + y * q + x * w); } c.stroke(); tip(c, [a[0] + x * (s + n), a[1] + y * (s + n)], x, y); }
 const tip = (c, p, x, y) => { c.beginPath(); c.moveTo(p[0] + x * 6, p[1] + y * 6); c.lineTo(p[0] - x * 16 - y * 8, p[1] - y * 16 + x * 8); c.lineTo(p[0] - x * 16 + y * 8, p[1] - y * 16 - x * 8); c.fill(); };
-function arrow(c, l, u) { const a = px(l.a), b = px(l.b); if (l.k === 'run') return run(c, a, b, u); c.save(); c.strokeStyle = c.fillStyle = '#fff'; c.lineWidth = 4.5; if (l.k === 'drib') wave(c, a, b, u); else { const d = dist(a, b), x = (b[0] - a[0]) / d, y = (b[1] - a[1]) / d, e = 36 + (d - 78) * u; if (d > 84 && u > 0.05) { c.beginPath(); c.moveTo(a[0] + x * 36, a[1] + y * 36); c.lineTo(a[0] + x * (e - 8), a[1] + y * (e - 8)); c.stroke(); tip(c, [a[0] + x * e, a[1] + y * e], x, y); } } c.restore(); }
-function play(R, us, op, str, cap, fx) {
+function arrow(c, l, u) { const a = px(l.a), b = px(l.b); if (l.k === 'run') return run(c, a, b, u); c.save(); c.strokeStyle = c.fillStyle = '#fff'; c.lineWidth = l.k === 'shot' ? 7 : 4.5; if (l.k === 'drib') wave(c, a, b, u); else { const d = dist(a, b), x = (b[0] - a[0]) / d, y = (b[1] - a[1]) / d, e = 36 + (d - 78) * u; if (d > 84 && u > 0.05) { c.beginPath(); c.moveTo(a[0] + x * 36, a[1] + y * 36); c.lineTo(a[0] + x * (e - 8), a[1] + y * (e - 8)); c.stroke(); tip(c, [a[0] + x * e, a[1] + y * e], x, y); } } c.restore(); }
+function play(R, us, op, str, cap, fx, to) {
   const { L, U, n } = moves(us, str), w = 0.35 + n * 0.55, own = L.find((l) => l.k !== 'run').n; 
   R.add({ d: w + 1.3, us, op, L, plan: 1, cap, ...fx, own }); let cu = { ...us };
-  for (let i = 0; i < n; i++) { const g = L.filter((l) => l.i === i), z = {}, bl = []; let d = 0; for (const l of g) { d = Math.max(d, DU[l.k]); if (l.k !== 'pass') z[l.n] = l.b; else bl.push([0.05, l.k === 'pass' && g.length > 1 ? DU.run : DU.pass, l.n, l.to]); } cu = { ...cu, ...z }; const last = bl.at(-1); R.add({ d: d + (i === n - 1 ? 0.7 : 0.25), us: z, cap, ...fx, m: [0, d], lin: 1, ball: bl, own: last ? last[3] : R.ST.b, act: [...new Set(g.flatMap((l) => [l.n, l.to].filter((q) => typeof q === 'string')))] }); }
+  const o0 = to && { ...R.ST.op }; for (let i = 0; i < n; i++) { const g = L.filter((l) => l.i === i), z = {}, bl = []; let d = 0; for (const l of g) { d = Math.max(d, DU[l.k]); if (l.k === 'run' || l.k === 'drib') z[l.n] = l.b; else bl.push([0.05, l.k === 'shot' ? DU.shot : g.length > 1 ? DU.run : DU.pass, l.n, l.to]); } cu = { ...cu, ...z }; const last = bl.at(-1); R.add({ d: d + (i === n - 1 ? 0.7 : 0.25), us: z, ...(to ? { op: { ...clear(Object.fromEntries(Object.keys(to).map((k) => [k, mix(o0[k], to[k], (i + 1) / n)])), cu, L.filter((l) => l.k !== 'run' && l.i >= i).map((l) => [l.a, l.b])), [OK]: to[OK] } } : {}), cap, ...fx, m: [0, d], lin: 1, ball: bl, own: last ? last[3] : R.ST.b, act: [...new Set(g.flatMap((l) => [l.n, l.to].filter((q) => typeof q === 'string')))] }); }
   return { U, last: R.ST.b };
 }
 const near = (P, q, skip = []) => Object.keys(P).filter((n) => n !== OK && !skip.includes(n)).sort((a, b) => dist(P[a], q) - dist(P[b], q));
@@ -86,7 +111,7 @@ function model(f, X, M) {
   const M4 = q[1] < 34 ? '8' : '6', a4 = O3[fb], UN = X.shu(f, 2), MD = UN.slice(1, -1).flat(), mx = MD.reduce((a, n) => a + U3[n][0], 0) / MD.length, b4 = [mx + 6, q[1] < 34 ? 25 : 43], mids = Object.keys(U3).filter((n) => n !== OK), cut = MD.map((n) => { const s = sd(U3[n], mix(a4, b4, 0.76), mix(a4, b4, 0.8)); return [n, s, dist(U3[n], s)]; }).sort((x, y) => x[2] - y[2])[0], W = cut[0], wp = cut[1];
   const fr = mids.filter((n) => n !== W).sort((x, y) => U3[y][0] - U3[x][0]), ut = UN.at(-1), tgt = ut.map((n) => [n, dist([U3[n][0] + 11, U3[n][1]], wp)]).sort((x, y) => x[1] - y[1]).find((x) => x[1] > 12)?.[0] ?? ut[0], rn = fr.filter((n) => n !== tgt).filter((n) => P1[n][0] > 58).sort((x, y) => P1[y][0] - P1[x][0] || U3[y][0] - U3[x][0]).slice(0, 2), UF = Object.fromEntries(ut.map((n) => [n, [U3[n][0] + 11, U3[n][1]]])), O4 = clear({ ...O3, [M4]: b4 }, { ...U3, ...UF, [W]: wp }, [[wp, UF[tgt]]], [fb]), GO = Object.fromEntries(rn.map((n) => [n, [cl(Math.max(U3[n][0] + 18, 62), 4, 77), cl(U3[n][1] + (P1[n][1] - U3[n][1]) * 0.6, 5, 63)]]));
   const U4 = ease2({ ...U3, ...UF, [W]: wp }, [W, tgt]), c4 = { ic: 4, sm: sm + 'استعدنا الكرة', tx: 'استعدناها: أول نظرة للأمام', sub: `${W} يقطعها ويلعب إلى ${tgt}، و${and(rn.sort((x, y) => x - y))} ${rn.length > 1 ? 'ينطلقان' : 'ينطلق'} للأمام` }, t4 = R.dur, f4 = { tag: 'شوف قدام', at: 'back' };
-  R.add({ d: 1.5, us: U4, op: O4, m: [0.05, 0.95], cap: c4, ...f4, ball: [[0.1, 1, `o${fb}`, W]], own: W, act: [W] }); const UE = ease2({ ...shift(U4, 6, 0), [tgt]: U4[tgt], ...GO }, [tgt, ...rn]), L4 = [{ i: 0, k: 'pass', n: W, to: tgt, a: U4[W], b: U4[tgt] }, ...rn.map((n) => ({ i: 1, k: 'run', n, a: U4[n], b: GO[n] }))];
+  R.add({ d: 1.5, us: U4, op: O4, m: [0.05, 0.95], cap: c4, ...f4, ball: [[0.1, 1, `o${fb}`, W]], own: W, act: [W] }); const UE = ease2({ ...shift(U4, 6, 0), [tgt]: U4[tgt], ...GO }, [tgt]); for (const n of rn) GO[n] = UE[n]; const L4 = [{ i: 0, k: 'pass', n: W, to: tgt, a: U4[W], b: U4[tgt] }, ...rn.map((n) => ({ i: 1, k: 'run', n, a: U4[n], b: GO[n] }))];
   R.add({ d: 2.2, us: {}, op: {}, L: L4, plan: 1, cap: c4, ...f4 }); R.add({ d: 0.95, us: {}, op: {}, cap: c4, ...f4, ball: [[0.05, 0.85, W, tgt]], own: tgt, act: [W, tgt] }); R.add({ d: 2.3, us: UE, op: clear({ ...O(78, 62, 38, 2), [M4]: O4[M4] }, UE), m: [0, 1.7], cap: c4, ...f4, act: rn }); hold(R, t4, c4); R.add({ d: 0.8, us: {}, op: {}, cap: c4, ...f4 });
   return R;
 }
@@ -103,13 +128,30 @@ function style(f, X, M) {
   R.add({ d: 3, us: U3, op: O3, m: [0.2, 2.4], cap: c3, ...f3, lkin: [1.9, 2.6], ball: [[0.05, 1.3, `o${fb}`, `o${far}`]], own: `o${far}` }); hold(R, t3, c3); R.add({ d: 1, us: {}, op: {}, cap: c3, ...f3 });
   return R;
 }
+const lanes = (L) => L.filter((l) => l.k !== 'run').map((l) => [l.a, l.b]), both = (A, B) => ({ ...A, ...Object.fromEntries(Object.entries(B).map(([n, p]) => [`${n}'`, p])) });
+const setp = (P, s) => ({ ...P, ...Object.fromEntries(parse(s).flat().map((q) => [q.n, q.to])) });
+/** البناء من الخلف ضد ضغط من مهاجمين */
+function build(f, X, M) {
+  const E = ENDS[f], P0 = X.PSF(f, 0), R = reel(), sm = 'البناء من الخلف · ', P1 = setp(P0, E.m), mv = moves(P1, E.c), top = Math.max(70, ...Object.values({ ...P1, ...mv.U }).map((p) => p[0] + 2)), O1 = clear(O(top, 48, 28), both(P1, mv.U), lanes(mv.L)), c0 = { ic: 1, sm: sm + 'نفتح الملعب', tx: 'نفتح الملعب ونجذب ضغطهم', sub: X.FORMS[f].a[0] }, c1 = { ic: 2, sm: sm + 'نخرج بالكرة', tx: 'نخرج من الضغط بالتمرير', sub: E.s }, f0 = { tag: 'نفتح الملعب' }, f1 = { tag: 'نخرج بالكرة' };
+  R.add({ d: 1, us: P0, op: clear(O(top + 2, 52, 34), P0), own: OK, cap: c0, ...f0 }); R.add({ d: 2, us: P1, op: O1, m: [0, 1.7], cap: c0, ...f0 }); hold(R, 0, c0);
+  let t = R.dur; const { U, last } = play(R, P1, O1, E.c, c1, f1); hold(R, t, c1);
+  t = R.dur; const c2 = { ic: '✓', sm: sm + 'خرجنا', tx: 'خرجنا: نتقدم معًا خلف الكرة', sub: 'القلوب يقصرون المسافة، ولا يبقى الفريق مقسومًا' }, f2 = { tag: 'نتقدم معًا' }, U2 = ease2(Object.fromEntries(Object.entries(U).map(([n, p]) => [n, n === OK ? [12, 34] : n === last ? p : [Math.min(p[0] + (p[0] < 30 ? 14 : 8), 84), p[1]]])), [last]);
+  R.add({ d: 2.6, us: U2, op: clear(O(80, 62, 44), U2), m: [0.2, 1.8], cap: c2, ...f2 }); hold(R, t, c2); R.add({ d: 0.6, us: {}, op: {}, cap: c2, ...f2 }); return R;
+}
+/** الهجوم والإنهاء: صناعة الفرصة، دخول المنطقة، والتأمين خلف الكرة */
+function finish(f, X) {
+  const E = ENDS[f], R = reel(), sm = 'الهجوم والإنهاء · ', P = shift(X.PSF(f, 1), 5, 0), a = moves(P, E.x), b = moves(a.U, E.y), al = both(both(P, a.U), b.U), ln = [...lanes(a.L), ...lanes(b.L)], gk = { [OK]: [102.4, 34] }, O1 = { ...clear(O(92, 80, 62), al, ln), ...gk }, O2 = { ...clear(O(95, 84, 62, -2), al, ln), ...gk }, O3 = { ...clear(O(97, 87, 62, -4), al, ln), ...gk }, c1 = { ic: 1, sm: sm + 'نصنع الفرصة', tx: 'نصنع الفرصة في الثلث الأخير', sub: E.xs }, f1 = { tag: 'نصنع الفرصة' }, c2 = { ic: 2, sm: sm + 'ندخل المنطقة', tx: 'ندخل المنطقة وننهي', sub: E.ys }, f2 = { tag: 'الإنهاء' };
+  play(R, P, O1, E.x, c1, f1, O2); hold(R, 0, c1); let t = R.dur; const e = play(R, a.U, {}, E.y, c2, f2, O3); hold(R, t, c2); t = R.dur;
+  const back = Object.keys(e.U).filter((n) => n !== OK && e.U[n][0] < 66).sort((x, y) => x - y), c3 = { ic: '✓', sm: sm + 'التأمين', tx: 'هدف! والتأمين جاهز خلف الكرة', sub: `${and(back)} في أماكنهم حتى نوقف المرتدة` };
+  R.add({ d: 2.4, us: {}, op: {}, cap: c3, tag: 'هدف!', act: back }); hold(R, t, c3); for (const x of R.B) if (x.cap === c3) x.act = back; return R;
+}
 /** رقم الخطوة بجانب خطها، بعيدًا عن اللاعبين */
-function mark(l, S) { const a = px(l.a), b = px(l.b), d = dist(a, b) || 1, all = [...Object.values(S.us), ...Object.values(S.op)].map(px); let m = null, v = -1e9; for (const u of [0.5, 0.4, 0.6, 0.3, 0.7]) for (const w of [26, -26, 36, -36]) { const c = mix(a, b, u), p = [c[0] - (b[1] - a[1]) / d * w, c[1] + (b[0] - a[0]) / d * w], r = Math.min(4, ...all.map((q) => dist(p, q) - 48)); if (r > v + 0.01) { v = r; m = p; } } return m; }
+function mark(l, S, old = []) { const a = px(l.a), b = px(l.b), d = dist(a, b) || 1, all = [...Object.values(S.us), ...Object.values(S.op)].map(px); let m = null, v = -1e9; for (const u of [0.5, 0.4, 0.6, 0.3, 0.7]) for (const w of [26, -26, 36, -36]) { const c = mix(a, b, u), p = [c[0] - (b[1] - a[1]) / d * w, c[1] + (b[0] - a[0]) / d * w], r = Math.min(4, ...all.map((q) => dist(p, q) - 48), ...old.map((q) => dist(p, q) - 36)); if (r > v + 0.01) { v = r; m = p; } } return m; }
 function scene(R, f, X) {
   const U = [0, 1, 2].map((j) => X.shu(f, j)), B = R.B;
   // خطوط الربط والأسماء تبقى ما دامت اللقطات في نفس الخطوة
   B.forEach((b, i) => { const p = B[i - 1], n = B[i + 1], s = (q, k) => q && q.cap === b.cap && JSON.stringify(q[k]) === JSON.stringify(b[k]); if (!b.tag && p?.cap === b.cap) Object.assign(b, { tag: p.tag, at: p.at, red: p.red, zone: p.zone, lk: p.lk }); b.tin = !s(p, 'tag'); });
-  B.forEach((b, i) => { const n = B[i + 1]; b.tout = !n || n.cap !== b.cap; for (const l of b.L ?? []) l.m = mark(l, b.a); });
+  B.forEach((b, i) => { const n = B[i + 1]; b.tout = !n || n.cap !== b.cap; const done = []; for (const l of b.L ?? []) { l.m = mark(l, b.a, done); if (l.k !== 'run') done.push(l.m); } });
   return { dur: R.dur, B, stat: pitch, dyn(c, tt) {
     const b = B.findLast((q) => tt >= q.t) ?? B[0], t = tt - b.t, e = ((u) => (b.lin ? cl(u) : ease(u)))((t - b.m[0]) / b.m[1]), P = { us: {}, op: {} }; for (const s of ['us', 'op']) for (const n in b.a[s]) P[s][n] = mix(b.a[s][n], b.z[s][n], e);
     const al = (b.tin ? cl(t / 0.35) : 1) * (b.tout ? cl((b.d - t) / 0.3) : 1);
@@ -126,4 +168,6 @@ function scene(R, f, X) {
 }
 /** اسم اللحظة على خط الملعب العلوي، فوق اللاعبين ولا يغطيهم */
 function label(c, s, cx, al, red) { c.save(); c.globalAlpha *= al; c.font = '800 27px B,Tahoma,sans-serif'; c.direction = 'rtl'; c.textAlign = 'center'; const w = c.measureText(s).width + 48, y = PX.y - 20; c.fillStyle = red ? '#F26B1D' : '#1B7A4E'; c.beginPath(); c.roundRect(cx - w / 2, y, w, 44, 8); c.fill(); c.lineWidth = 2; c.strokeStyle = red ? '#0B2A1C' : '#8ED3B2'; c.stroke(); c.fillStyle = red ? '#0B2A1C' : '#fff'; c.fillText(s, cx, y + 32); c.restore(); }
-export const two = (f, X) => { const M = PLAY[f]; if (!M) return []; const ks = (s) => ['pass', 'run', ...(s.includes('~') ? ['drib'] : []), 'op']; return [{ t: `نموذج اللعب في ${f}`, tag: 'نموذج اللعب', name: f, ks: ks(M.a), build: () => scene(model(f, X, M), f, X) }, { t: `أسلوب اللعب في ${f}`, tag: 'أسلوب اللعب', name: f, ks: ks(M.b), build: () => scene(style(f, X, M), f, X) }]; };
+const KS = { drib: '~', shot: '!' }, ks = (s) => ['pass', 'run', ...Object.keys(KS).filter((k) => s.includes(KS[k])), 'op'];
+/** المشاهد الأربعة لكل تشكيلة: كل مراحل اللعب */
+export const game = (f, X) => { const M = PLAY[f], E = ENDS[f], F = X.FORMS[f]; if (!M || !E) return []; return [['نموذج اللعب', M.a, () => model(f, X, M), [M.i, M.s, F.r[M.r[0]]]], ['البناء من الخلف', E.c, () => build(f, X, M), [F.a[0], E.s]], ['الهجوم والإنهاء', E.x + E.y, () => finish(f, X), [E.xs, E.ys]], ['أسلوب اللعب', M.b, () => style(f, X, M), [M.j, M.u, F.r[M.r[1]]]]].map(([n, s, go, pts]) => ({ pts, t: `${n} في ${f}`, tag: n, name: f, f: 1, ks: ks(s), build: () => scene(go(), f, X) })); };
