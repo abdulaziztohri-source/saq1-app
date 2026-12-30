@@ -67,7 +67,9 @@ export function corner(n, Q) {
   return null;
 }
 export const shape = (c, n, p) => { if (!n || !p) return; c.font = `800 ${p[2]}px ${F}`; c.textAlign = 'left'; c.direction = 'ltr'; c.fillStyle = '#fff'; if ('letterSpacing' in c) c.letterSpacing = `${p[2] * 0.04}px`; c.fillText(n, p[0], p[1]); if ('letterSpacing' in c) c.letterSpacing = '0px'; };
-export const links = (c, d, o = 1) => { if (o <= 0 || document.documentElement.classList.contains('nolk')) return; c.save(); c.globalAlpha *= 0.95 * o; c.strokeStyle = '#fff'; c.lineWidth = 4.5; c.lineJoin = c.lineCap = 'round'; c.stroke(new Path2D(d)); c.restore(); };
+/** الخط ينمو من لاعب إلى زميله (g)، ثم ينسحب بنفس الاتجاه (o) */
+const grow = (d,g=1,o=0)=> {if(g>=1&&o<=0)return d;if(g<=0||o>=1)return'';const z=u=>u<=0?0:u>=1?1:u*u*(3-2*u);g=z(g);o=z(o);return d.split('M').filter(Boolean).flatMap(s=>{const q=s.replace('Z','').split('L').map(p=>p.trim().split(/[ ,]+/).map(Number));if(s.includes('Z'))q.push(q[0]);return q.slice(1).map((b,i)=>{const a=q[i],m=u=>(a[0]+(b[0]-a[0])*u).toFixed(2)+' '+(a[1]+(b[1]-a[1])*u).toFixed(2);return'M'+m(o)+'L'+m(g)})}).join('')};
+export const links = (c, d, g = 1, o = 0) => { if (g <= 0 || o >= 1 || document.documentElement.classList.contains('nolk')) return; c.save(); c.globalAlpha *= 0.95 * (0.35 + 0.65 * Math.min(1, g)) * (1 - 0.5 * Math.max(0, o)); c.strokeStyle = '#fff'; c.lineWidth = 4.5; c.lineJoin = c.lineCap = 'round'; c.stroke(new Path2D(grow(d, g, o))); c.restore(); };
 /** سهم متقطع لحركة لاعب بدون كرة */
 export function run(c, a, b, q, o = 1) {
   const d = hyp(b[0] - a[0], b[1] - a[1]), n = (d - 42) * q; if (d < 60 || n < 18 || o <= 0) return; const ux = (b[0] - a[0]) / d, uy = (b[1] - a[1]) / d, x = a[0] + ux * 36, y = a[1] + uy * 36, ex = x + ux * n, ey = y + uy * n; c.save(); c.globalAlpha *= o; c.strokeStyle = c.fillStyle = '#fff'; c.lineWidth = 4.5; c.setLineDash([11, 8]);
@@ -82,7 +84,7 @@ export function shapes(o) {
   const cn = o.nm.map((n) => (n ? corner(n, o.P.flatMap((p) => Object.values(p))) : null));
   return { dur: T, stat: pitch, dyn(c, t) {
     const s = S.findLast((q) => t >= q.t) ?? S[0], u = t - s.t, e = s.k === 'move' ? ease(u / 1.6) : 0, A = o.P[s.i], B = o.P[s.j], P = {}; for (const n in A) P[n] = [0, 1].map((z) => A[n][z] + (B[n][z] - A[n][z]) * e);
-    const k = s.k === 'idea' ? s.i : s.j, v = s.k === 'idea' ? 1 - cl(u / 0.25) : s.k === 'move' ? cl(u / 0.35) : 1; shape(c, o.nm[k], cn[k]); links(c, o.lk(P, k), v);
+    const k = s.k === 'idea' ? s.i : s.j, hd = s.k === 'hold'; shape(c, o.nm[k], cn[k]); if (hd) links(c, o.lk(P, k), u / 0.6, s === S.at(-1) ? 0 : (u - s.d + 0.5) / 0.5);
     if (s.k === 'idea') for (const n of s.mv) run(c, A[n], B[n], ease(u / 0.9), cl((s.d - u) / 0.3));
     if (s.k !== 'idea') for (const n of s.mv) ring(c, ...P[n]); for (const n in P) dot(c, ...P[n], o.dot(n)); return { ic: s.cap[0], sm: s.cap[1], tx: s.cap[2] };
   } };
