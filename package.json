@@ -1,0 +1,21 @@
+{
+  "name": "saq1-app",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "encrypt": "node tools/encrypt.mjs",
+    "preview": "node tools/preview.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@netlify/blobs": "^11.1.15"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "mp4-muxer": "^5.2.2"
+  }
+}
